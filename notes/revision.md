@@ -53,7 +53,7 @@ One file to review everything learned so far. Updated after every task.
 | 13 | **Scale features before gradient descent:** narrow valley → round bowl. Cost going up = alpha too big. Fit the scaler on train only. |
 | 13 | **Leakage makes a model look better, not be better.** Every step that learns from data goes inside a `Pipeline`. CV: mean = how good, std = how much to trust it. |
 | 14 | **Report RMSE on validation, with train next to it.** Small gap + big error = underfitting → better features. Seed the split. Linear models need × / ratio / log features, not + or −. One-hot text with `handle_unknown="ignore"`. |
-| 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. PCA: keep components until ~90% cumulative variance. |
+| 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. PCA: keep components until ~90% cumulative variance. Embeddings + nearest neighbors = semantic search. |
 
 ---
 
@@ -1069,6 +1069,13 @@ df.groupby("cluster").agg(tenure=("tenure", "mean"), monthly=("MonthlyCharges", 
 - Churn k = 4: new budget (churn 25%), loyal premium (15%), **new premium at-risk (48%)**, loyal budget (5%).
 - Retention budget → the **at-risk** group (high churn + high value), never the already-loyal group.
 
+### Task 4: KMeans → embeddings → semantic search
+- **Embedding** = a sentence turned into a vector. Same meaning → close vectors, even with different words.
+- Customer = 3 numbers; sentence = hundreds. "Similar" = close: same **behavior** for customers, same **meaning** for sentences.
+- KMeans on sentence embeddings = topic groups. Same operation as customer segments.
+- **Semantic search** = embed the question, return the nearest document vectors (like a kid walking to the nearest stall). Usually **cosine** similarity.
+- This is the retrieval step of RAG (Week 6, Project 2).
+
 ### 🎯 Interview points: Day 15
 | Question | Answer |
 |---|---|
@@ -1081,6 +1088,9 @@ df.groupby("cluster").agg(tenure=("tenure", "mean"), monthly=("MonthlyCharges", 
 | How many components to keep? | Enough for a cumulative explained variance target, often 90% to 95%. |
 | Downside of PCA? | Components are mixes of features, so they're hard to explain to the business. |
 | How do you make clusters useful to the business? | Profile each cluster (means, rates vs overall), give it a name backed by those numbers, and attach an action. |
+| What is an embedding? | A vector of numbers representing text (or an image) so that similar meanings are close together. |
+| How does semantic search work? | Embed the query, find the nearest document embeddings (cosine similarity), return them. It matches meaning, not keywords. |
+| How is clustering embeddings related to KMeans on tabular data? | Same algorithm: points are vectors, similar = close. Only the meaning of the vector changes. |
 
 ---
 

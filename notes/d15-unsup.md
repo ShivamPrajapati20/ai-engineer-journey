@@ -131,3 +131,38 @@ Only one group gets the retention discount → **cluster 2**:
 - My first answer was cluster 3. Wrong: they already stay (5% churn), so a discount there is wasted money.
 
 **Rule:** spend retention money where the risk of losing customers **and** the cost of losing them are both high, not where customers are already happy.
+
+## Task 4: From KMeans to semantic search
+
+### Embedding
+
+An **embedding** turns a sentence into a list of numbers (a vector, for example 384 numbers). Sentences with the same **meaning** get vectors that are close together, even with no words in common:
+
+| Sentence | Vector | |
+|---|---|---|
+| "My bill is too high" | [0.21, -0.53, 0.88, ...] | |
+| "The charges feel expensive" | [0.19, -0.50, 0.85, ...] | close ✅ |
+| "My internet is slow" | [-0.70, 0.12, 0.03, ...] | far ❌ |
+
+### Same operation, different points
+
+| | Today (customers) | Week 6 (sentences) |
+|---|---|---|
+| One point | A customer | A sentence |
+| Vector | 3 numbers: tenure, monthly, total charges | Embedding (hundreds of numbers) |
+| "Similar" means | Same **behavior** | Same **meaning** |
+| Closeness | Euclidean distance | Usually **cosine** similarity |
+| KMeans gives | Customer segments | Topic groups |
+
+### The 5 lines
+
+1. In KMeans each customer was a vector of 3 numbers (tenure, monthly, total charges); with embeddings each sentence is a vector of hundreds of numbers made by a model.
+2. "Similar" means close vectors: for customers it means the same behavior (new, expensive plan); for sentences it means the same meaning, even with different words.
+3. Running KMeans on sentence embeddings groups them by topic (all bill complaints together, all internet complaints together), the same operation as grouping customers.
+4. Semantic search is the ice-cream stall step: embed the question, then return the documents whose vectors are nearest to it, so it matches meaning instead of exact words.
+5. So today's ideas (vectors, distance, nearest neighbors, scaling the space) are exactly what a RAG chatbot uses in Week 6 to find the right chunks before the LLM answers.
+
+```
+KMeans:          customer  -> nearest center    -> segment
+Semantic search: question  -> nearest documents -> answer context (RAG)
+```
