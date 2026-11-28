@@ -54,7 +54,7 @@ One file to review everything learned so far. Updated after every task.
 | 13 | **Leakage makes a model look better, not be better.** Every step that learns from data goes inside a `Pipeline`. CV: mean = how good, std = how much to trust it. |
 | 14 | **Report RMSE on validation, with train next to it.** Small gap + big error = underfitting → better features. Seed the split. Linear models need × / ratio / log features, not + or −. One-hot text with `handle_unknown="ignore"`. |
 | 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. PCA: keep components until ~90% cumulative variance. Embeddings + nearest neighbors = semantic search. |
-| 16 | **One tree memorizes; a forest votes; boosting fixes mistakes in sequence.** Ensembles win on tabular data. Compare models on the same split and metric. |
+| 16 | **One tree memorizes; a forest votes; boosting fixes mistakes in sequence.** Ensembles win on tabular data. Compare models on the same split and metric. Explain with permutation importance, not impurity. |
 
 ---
 
@@ -1113,6 +1113,17 @@ roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])
 - Churn: LogisticRegression **0.842** beat HistGradientBoosting 0.835. Simple one-direction signals → a line is enough.
 - **Always compare with a linear baseline.** Tie → choose linear (faster, explainable).
 
+### Task 3: Impurity vs permutation importance
+```python
+rf.feature_importances_                                   # impurity, from training
+permutation_importance(rf, X_val, y_val, scoring="roc_auc", n_repeats=10)   # validation
+```
+- **Impurity** = how much a column helped splits in training (the kid who talks most). **Permutation** = shuffle a column on validation, measure the AUC drop (remove a player, see if the team loses).
+- Churn: `MonthlyCharges` **#3 impurity vs #30 permutation**; `gender_Male` #7 vs #28; `Contract_Two year` #6 vs **#2**.
+- Impurity is **biased toward high-cardinality columns** (many unique values → many split chances → memorizing). It also rewards noise like gender.
+- Correlated columns share credit (`TotalCharges` ≈ tenure × monthly).
+- Real churn drivers: tenure, contract, fiber internet.
+
 ### 🎯 Interview points: Day 16
 | Question | Answer |
 |---|---|
@@ -1123,6 +1134,9 @@ roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])
 | What's `stratify` for? | Keeps the same class balance in train and validation, important for imbalanced data. |
 | Why do tree ensembles do well on tabular data? | They capture interactions and non-linear effects, handle mixed types and missing values, and ignore monotone transforms, so little feature engineering is needed. |
 | Do trees always beat linear models? | No. On churn, logistic regression won (0.842 vs 0.835). Always keep a linear baseline; on a tie, prefer the simpler model. |
+| Impurity vs permutation importance? | Impurity: built-in, from training splits, biased toward high-cardinality features. Permutation: shuffle a feature on held-out data and measure the score drop; slower but more honest. |
+| Why is impurity importance biased? | Features with many unique values offer many split points, so trees use them to fit noise and they get credit for it. |
+| Name a feature ranked differently. | `MonthlyCharges`: #3 by impurity, last by permutation. Many unique values + its info is already in tenure and TotalCharges. |
 
 ---
 
@@ -1182,3 +1196,4 @@ roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])
 - Gave the discount to the most loyal cluster (5% churn) → wasted money. Target the group with high churn **and** high value.
 - Train AUC 1.000 looked perfect → validation was 0.647. Always look at validation; an unlimited decision tree memorizes.
 - "Trees always win on tables" → no. Logistic regression beat boosting on churn. Always run a linear baseline.
+- Trusted `feature_importances_` → `MonthlyCharges` looked #3 but was useless on validation. Use permutation importance on held-out data.

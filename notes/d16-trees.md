@@ -70,3 +70,42 @@ Here the linear model wins slightly. Churn is driven by a few simple, mostly one
 
 - Trees **usually** win on tabular data because they handle interactions, mixed types, blanks and skewed columns without hand work.
 - They do **not always** win. Always train a simple linear baseline and compare on the same split. If they tie, pick the linear model: faster, smaller and easier to explain.
+
+## Task 3: Feature importance, with the caveat
+
+### Two ways to ask "which column matters most?"
+
+| Way | How | Example | Data |
+|---|---|---|---|
+| **Impurity** (`rf.feature_importances_`) | Counts how much each column helped the splits while training | The kid who talks most in class looks smartest | Training |
+| **Permutation** (`permutation_importance`) | Shuffle one column, measure how much validation AUC drops | Drop a player from the team and see if the team loses | **Validation** |
+
+Code: [`labs/d16-trees/importance.py`](../labs/d16-trees/importance.py)
+
+![importance](../labs/d16-trees/importance.png)
+
+### Results (random forest, churn)
+
+| Column | Impurity rank | Permutation rank | Permutation (AUC drop) |
+|---|---|---|---|
+| TotalCharges | 1 | 4 | 0.0112 |
+| tenure | 2 | **1** | 0.0305 |
+| **MonthlyCharges** | **3** | **30 (last)** | **-0.0041** |
+| InternetService_Fiber optic | 4 | 3 | 0.0130 |
+| PaymentMethod_Electronic check | 5 | 11 | 0.0011 |
+| Contract_Two year | 6 | **2** | 0.0232 |
+| **gender_Male** | **7** | **28** | **-0.0018** |
+
+### Where they disagree, and why
+
+- **`MonthlyCharges`: #3 by impurity, last (#30) by permutation.** It has ~1,500 different values, so the trees get endless chances to split on it and use it to memorize training customers. Impurity counts all those splits as "important". Shuffling it on validation does **not** hurt AUC (it even helps a tiny bit), so the model doesn't really need it: `tenure` and `TotalCharges` (≈ tenure × monthly) already carry the same information.
+- **`gender_Male`: #7 vs #28.** Gender has no real link to churn. The trees still split on it to fit noise in training, and impurity rewards that. Permutation shows it's useless on new customers.
+- **`Contract_Two year`: #6 vs #2.** A simple yes/no column gets few splits, so impurity undersells it. Permutation shows it's the 2nd most useful signal: two-year contracts rarely churn.
+
+### Rule
+
+- Impurity importance is **biased toward high-cardinality columns** (many unique values: prices, IDs, timestamps) and is measured on training data.
+- Use **permutation importance on validation data** when explaining a model to the business.
+- Correlated columns share credit: shuffling one barely hurts if another still holds the same info.
+
+**Business answer:** the real churn drivers are **tenure** (new customers leave), **contract type** (two-year contracts stay) and **fiber internet**.
