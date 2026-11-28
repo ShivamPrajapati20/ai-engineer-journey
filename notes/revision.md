@@ -1107,6 +1107,12 @@ roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])
 - Churn AUC (train / val): tree **1.000 / 0.647** (memorized), forest 1.000 / 0.827, HistGradientBoosting 0.950 / **0.835**.
 - A forest's trees each memorize different noise; the vote cancels it. One unlimited tree just overfits.
 
+### Task 2: Why trees usually win on tabular data
+- 3 reasons: (1) **interactions / non-linearity** come free (two splits in a row = "high quality AND big"); (2) **mixed types and blanks** (HistGradientBoosting handles NaN itself); (3) **monotone transforms don't matter** (no scaling, no log).
+- House prices: HistGradientBoosting on **raw** numeric columns **$30,076** beat LinearRegression with all of Day 14's feature work ($31,862).
+- Churn: LogisticRegression **0.842** beat HistGradientBoosting 0.835. Simple one-direction signals → a line is enough.
+- **Always compare with a linear baseline.** Tie → choose linear (faster, explainable).
+
 ### 🎯 Interview points: Day 16
 | Question | Answer |
 |---|---|
@@ -1115,6 +1121,8 @@ roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])
 | Why does a random forest generalize better than one tree? | Each tree sees random rows (bagging) and random features, so their errors differ and average out. |
 | Do trees need feature scaling? | No. Splits are thresholds, so the scale of a column doesn't matter. |
 | What's `stratify` for? | Keeps the same class balance in train and validation, important for imbalanced data. |
+| Why do tree ensembles do well on tabular data? | They capture interactions and non-linear effects, handle mixed types and missing values, and ignore monotone transforms, so little feature engineering is needed. |
+| Do trees always beat linear models? | No. On churn, logistic regression won (0.842 vs 0.835). Always keep a linear baseline; on a tie, prefer the simpler model. |
 
 ---
 
@@ -1173,3 +1181,4 @@ roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])
 - Picking k with the lowest inertia → always the biggest k. Look for the elbow.
 - Gave the discount to the most loyal cluster (5% churn) → wasted money. Target the group with high churn **and** high value.
 - Train AUC 1.000 looked perfect → validation was 0.647. Always look at validation; an unlimited decision tree memorizes.
+- "Trees always win on tables" → no. Logistic regression beat boosting on churn. Always run a linear baseline.
