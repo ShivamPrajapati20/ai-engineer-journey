@@ -53,7 +53,7 @@ One file to review everything learned so far. Updated after every task.
 | 13 | **Scale features before gradient descent:** narrow valley → round bowl. Cost going up = alpha too big. Fit the scaler on train only. |
 | 13 | **Leakage makes a model look better, not be better.** Every step that learns from data goes inside a `Pipeline`. CV: mean = how good, std = how much to trust it. |
 | 14 | **Report RMSE on validation, with train next to it.** Small gap + big error = underfitting → better features. Seed the split. Linear models need × / ratio / log features, not + or −. One-hot text with `handle_unknown="ignore"`. |
-| 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. |
+| 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. PCA: keep components until ~90% cumulative variance. |
 
 ---
 
@@ -1048,6 +1048,19 @@ km.inertia_, silhouette_score(X, km.labels_)
 - **Inertia** always drops as k grows → look for the **elbow** (where the drop slows). **Silhouette** (-1 to 1): higher = cleaner groups.
 - Churn data: elbow at **k = 4**; silhouette best at k = 2 (0.480) but k = 4 is close (0.472). Picked **k = 4**: both plots agree well, and 4 segments are more useful than "old vs new".
 
+### Task 2: PCA
+```python
+pca = PCA().fit(X_scaled)
+cum = np.cumsum(pca.explained_variance_ratio_)
+np.argmax(cum >= 0.90) + 1          # components for 90%
+xy = PCA(n_components=2).fit_transform(X_scaled)   # for a 2D plot
+```
+- **PCA** = squeeze many columns into a few, losing as little info as possible. Photo of a 3D car: pick the angle that shows the most.
+- **Component** = new direction (PC1 best, PC2 next). **Explained variance** = info it keeps. Use the **cumulative** sum.
+- Scale first (PCA follows spread, like KMeans follows distance).
+- Churn, 30 one-hot features: 2 → 45.2%, 5 → 63.1%, 10 → 80.4%, **15 → 90%**.
+- 3 clustering features → 2 components keep 98%, so the 2D cluster plot is trustworthy.
+
 ### 🎯 Interview points: Day 15
 | Question | Answer |
 |---|---|
@@ -1056,6 +1069,9 @@ km.inertia_, silhouette_score(X, km.labels_)
 | How do you choose k? | Elbow on inertia + silhouette score, then check the clusters make business sense. |
 | Why not just pick the k with lowest inertia? | Inertia always falls as k grows (k = n gives 0). Look for the elbow. |
 | Why scale before KMeans? | It uses distance; unscaled, the largest-range column decides the clusters. |
+| What is PCA? | A way to reduce many features to a few new ones (components) that keep the most variance. Used for plotting, speed and removing redundancy. |
+| How many components to keep? | Enough for a cumulative explained variance target, often 90% to 95%. |
+| Downside of PCA? | Components are mixes of features, so they're hard to explain to the business. |
 
 ---
 

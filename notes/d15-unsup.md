@@ -57,3 +57,44 @@ Code: [`labs/d15-unsup/clusters.py`](../labs/d15-unsup/clusters.py)
 - k = 2 has the best silhouette but sits high on the elbow (inertia 9,712, groups are loose).
 
 **Rule:** no single plot decides. Take the k where both plots agree well enough, then check that the groups are useful.
+
+## Task 2: Dimensionality reduction (PCA)
+
+### Why
+
+- One-hot encoding the churn data gives **30 columns**. A screen is only 2D.
+- Many columns repeat the same fact (`"No internet service"` shows up in 6 columns).
+- **PCA** squeezes many columns into a few new ones and keeps as much information as possible.
+
+### Photo example
+
+A 3D car in a 2D photo: from the top you only see the roof; from the side you see the whole shape. PCA finds the best angle by itself: the direction where the data is most spread out.
+
+| Word | Meaning |
+|---|---|
+| **Component** | A new direction. PC1 = best, PC2 = 2nd best (at a right angle to PC1) |
+| **Explained variance** | How much of the information a component keeps |
+| **Cumulative** | Running total: PC1 + PC2 + PC3 ... |
+
+Scale first: like KMeans, PCA is driven by spread, so big-number columns would dominate.
+
+Code: [`labs/d15-unsup/pca.py`](../labs/d15-unsup/pca.py)
+
+### Results (all 30 features)
+
+| Components | Cumulative explained variance |
+|---|---|
+| 2 | 45.2% |
+| 5 | 63.1% |
+| 10 | 80.4% |
+| **15** | **90%** |
+
+**15 components keep 90% of the variance:** half the columns, only 10% of the information lost.
+
+### Clusters in 2D
+
+The 3 clustering features (`tenure`, `MonthlyCharges`, `TotalCharges`) → 2 components keep **98.0%**, so this picture is an honest view of the k = 4 clusters:
+
+![PCA clusters](../labs/d15-unsup/pca_clusters.png)
+
+The 4 groups sit in separate areas with little overlap, which matches the good silhouette score from Task 1.
