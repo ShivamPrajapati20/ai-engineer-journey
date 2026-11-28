@@ -26,6 +26,8 @@ Full scope (user, question, corpus, quality bar): [`docs/capstone-brief.md`](doc
 
 A project is done when it passes its "Done when" bar, not when it merely runs.
 
+> 🎯 **Focused plan:** what I keep, cut and skip from Day 16 on, and the resume projects → [`docs/focused-plan.md`](docs/focused-plan.md)
+
 ## Repo Layout
 
 ```
