@@ -54,6 +54,7 @@ One file to review everything learned so far. Updated after every task.
 | 13 | **Leakage makes a model look better, not be better.** Every step that learns from data goes inside a `Pipeline`. CV: mean = how good, std = how much to trust it. |
 | 14 | **Report RMSE on validation, with train next to it.** Small gap + big error = underfitting → better features. Seed the split. Linear models need × / ratio / log features, not + or −. One-hot text with `handle_unknown="ignore"`. |
 | 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. PCA: keep components until ~90% cumulative variance. Embeddings + nearest neighbors = semantic search. |
+| 16 | **One tree memorizes; a forest votes; boosting fixes mistakes in sequence.** Ensembles win on tabular data. Compare models on the same split and metric. |
 
 ---
 
@@ -1094,6 +1095,29 @@ df.groupby("cluster").agg(tenure=("tenure", "mean"), monthly=("MonthlyCharges", 
 
 ---
 
+## Day 16: Trees, ensembles & tabular ML
+
+### Task 1: Decision tree vs random forest vs gradient boosting
+```python
+train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)   # same split for every model
+roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])
+```
+- **Decision tree** = yes/no questions (one doctor). **Random forest** = many trees on random rows/columns, then vote (300 doctors). **Gradient boosting** = trees in a row, each fixing the last one's mistakes (student studying mistakes).
+- Trees don't need scaling. `stratify=y` keeps the class % equal in both splits.
+- Churn AUC (train / val): tree **1.000 / 0.647** (memorized), forest 1.000 / 0.827, HistGradientBoosting 0.950 / **0.835**.
+- A forest's trees each memorize different noise; the vote cancels it. One unlimited tree just overfits.
+
+### 🎯 Interview points: Day 16
+| Question | Answer |
+|---|---|
+| Why does a single decision tree overfit? | With no depth limit it splits until every training row has its own leaf, so it memorizes noise. |
+| Random forest vs gradient boosting? | Forest: many independent trees in parallel, averaged (cuts variance). Boosting: trees built in sequence, each fixing previous errors (cuts bias). |
+| Why does a random forest generalize better than one tree? | Each tree sees random rows (bagging) and random features, so their errors differ and average out. |
+| Do trees need feature scaling? | No. Splits are thresholds, so the scale of a column doesn't matter. |
+| What's `stratify` for? | Keeps the same class balance in train and validation, important for imbalanced data. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1148,3 +1172,4 @@ df.groupby("cluster").agg(tenure=("tenure", "mean"), monthly=("MonthlyCharges", 
 - `OneHotEncoder()` without `handle_unknown="ignore"` → a new category in production crashes the API.
 - Picking k with the lowest inertia → always the biggest k. Look for the elbow.
 - Gave the discount to the most loyal cluster (5% churn) → wasted money. Target the group with high churn **and** high value.
+- Train AUC 1.000 looked perfect → validation was 0.647. Always look at validation; an unlimited decision tree memorizes.
