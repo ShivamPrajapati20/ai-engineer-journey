@@ -98,3 +98,36 @@ The 3 clustering features (`tenure`, `MonthlyCharges`, `TotalCharges`) → 2 com
 ![PCA clusters](../labs/d15-unsup/pca_clusters.png)
 
 The 4 groups sit in separate areas with little overlap, which matches the good silhouette score from Task 1.
+
+## Task 3: Name your clusters
+
+KMeans only gives numbers (0, 1, 2, 3). A manager needs names, and every name must be backed by numbers, not guesses.
+
+Code: [`labs/d15-unsup/profile.py`](../labs/d15-unsup/profile.py)
+
+### Profile (k = 4, overall churn rate 0.27)
+
+| Cluster | Customers | Mean tenure (months) | Mean monthly charges | Churn rate |
+|---|---|---|---|---|
+| 0 | 1,703 | 10.2 | $31.78 | 0.25 |
+| 1 | 1,904 | 59.5 | $93.31 | 0.15 |
+| 2 | 2,276 | 15.4 | $80.78 | **0.48** |
+| 3 | 1,160 | 53.6 | $34.91 | 0.05 |
+
+### Names
+
+| Cluster | Name | Backed by |
+|---|---|---|
+| 0 | **New budget customers** | new (10 months), cheap plan ($32), average churn (25%) |
+| 1 | **Loyal premium customers** | long-time (60 months), expensive plan ($93), low churn (15%) |
+| 2 | **New premium, at-risk** 🚨 | new (15 months), expensive plan ($81), churn **48%** (almost 2x overall) |
+| 3 | **Loyal budget customers** | long-time (54 months), cheap plan ($35), very low churn (5%) |
+
+### Business action
+
+Only one group gets the retention discount → **cluster 2**:
+
+- Highest churn (48%), the biggest group (2,276), and expensive plans, so losing them costs the most.
+- My first answer was cluster 3. Wrong: they already stay (5% churn), so a discount there is wasted money.
+
+**Rule:** spend retention money where the risk of losing customers **and** the cost of losing them are both high, not where customers are already happy.

@@ -1061,6 +1061,14 @@ xy = PCA(n_components=2).fit_transform(X_scaled)   # for a 2D plot
 - Churn, 30 one-hot features: 2 → 45.2%, 5 → 63.1%, 10 → 80.4%, **15 → 90%**.
 - 3 clustering features → 2 components keep 98%, so the 2D cluster plot is trustworthy.
 
+### Task 3: Name the clusters
+```python
+df.groupby("cluster").agg(tenure=("tenure", "mean"), monthly=("MonthlyCharges", "mean"), churn_rate=("churned", "mean"))
+```
+- Clusters come out as 0, 1, 2, 3. Profile each with 3 numbers, compare to the overall average, then name it.
+- Churn k = 4: new budget (churn 25%), loyal premium (15%), **new premium at-risk (48%)**, loyal budget (5%).
+- Retention budget → the **at-risk** group (high churn + high value), never the already-loyal group.
+
 ### 🎯 Interview points: Day 15
 | Question | Answer |
 |---|---|
@@ -1072,6 +1080,7 @@ xy = PCA(n_components=2).fit_transform(X_scaled)   # for a 2D plot
 | What is PCA? | A way to reduce many features to a few new ones (components) that keep the most variance. Used for plotting, speed and removing redundancy. |
 | How many components to keep? | Enough for a cumulative explained variance target, often 90% to 95%. |
 | Downside of PCA? | Components are mixes of features, so they're hard to explain to the business. |
+| How do you make clusters useful to the business? | Profile each cluster (means, rates vs overall), give it a name backed by those numbers, and attach an action. |
 
 ---
 
@@ -1128,3 +1137,4 @@ xy = PCA(n_components=2).fit_transform(X_scaled)   # for a 2D plot
 - Encoding categories as 1, 2, 3 → fake order. Use one-hot.
 - `OneHotEncoder()` without `handle_unknown="ignore"` → a new category in production crashes the API.
 - Picking k with the lowest inertia → always the biggest k. Look for the elbow.
+- Gave the discount to the most loyal cluster (5% churn) → wasted money. Target the group with high churn **and** high value.
