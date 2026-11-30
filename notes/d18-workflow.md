@@ -35,3 +35,32 @@ Code: [`labs/d18-e2e/baselines.py`](../labs/d18-e2e/baselines.py)
 - **Logistic regression is the bar: AUC 0.842.** Day 16's best tree model (HistGradientBoosting, 0.835) does **not** beat it, so on this data the simple model wins.
 
 **Rule:** every later model must beat baseline 3 on the same split and metric, or it doesn't ship.
+
+## Task 3: The whole loop in one file
+
+Code: [`labs/d18-e2e/run.py`](../labs/d18-e2e/run.py) (55 lines)
+
+```
+load -> split -> pipeline -> fit -> evaluate -> joblib.dump
+```
+
+### Key choices
+
+| Choice | Why |
+|---|---|
+| `SEED = 42` in one place | Same split and same result on every run |
+| One-hot **inside** the Pipeline (`ColumnTransformer` + `OneHotEncoder`), not `pd.get_dummies` | `get_dummies` on one new customer makes different columns than training. The Pipeline remembers the training columns, so raw rows go in and predictions come out |
+| `handle_unknown="ignore"` | A new category in production doesn't crash (Day 14) |
+| `joblib.dump(model, "churn_model.joblib")` | Train once, load anywhere. The API will `joblib.load` it at startup and only call `predict` per request |
+| `metrics.json` | Scores saved as a file, ready for the README and CI checks later |
+| `*.joblib` git-ignored | Model files are build outputs: rebuild with `python run.py` |
+
+### Proof
+
+`python run.py` twice → identical output both times:
+
+```json
+{"auc": 0.8421, "accuracy": 0.8055, "recall": 0.5588}
+```
+
+`churn_model.joblib` and [`metrics.json`](../labs/d18-e2e/metrics.json) were created. AUC matches the logistic baseline (0.842).

@@ -1151,12 +1151,24 @@ permutation_importance(rf, X_val, y_val, scoring="roc_auc", n_repeats=10)   # va
 - One-feature model can rank well (AUC 0.759) yet never cross 0.5 → recall 0. Threshold matters.
 - Day 16's HistGradientBoosting (0.835) does **not** beat the logistic baseline.
 
+### Task 3: One-file loop + saved model
+```python
+joblib.dump(model, "churn_model.joblib")   # train once
+model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(raw_rows)
+```
+- `run.py`: load → split → pipeline → fit → evaluate → save, 55 lines, `SEED = 42`. Two runs → identical metrics (AUC 0.8421).
+- Encode **inside** the Pipeline (`OneHotEncoder`), not `pd.get_dummies`: one new row would get different columns. The Pipeline remembers training columns.
+- Save metrics to `metrics.json`; git-ignore `*.joblib` (rebuildable output).
+
 ### 🎯 Interview points: Day 18
 | Question | Answer |
 |---|---|
 | Walk me through your ML workflow. | Problem framing, data, split, baseline, model, evaluate, package. |
 | Why build a baseline first? | It sets the bar. Without it you can't tell if a complex model adds value; sometimes the baseline wins. |
 | Which baselines for classification? | Majority class (`DummyClassifier`), a single-feature rule, and a simple logistic regression. |
+| How do you make training reproducible? | Fix the random seed everywhere (split and model), pin library versions, keep the whole loop in one script. |
+| Why not `pd.get_dummies` in production? | On new data it creates a different set of columns. Put the encoder inside the Pipeline so the saved model expects raw input. |
+| How do you serve a trained sklearn model? | `joblib.dump` the whole Pipeline after training; the API `joblib.load`s it once at startup and calls `predict_proba` per request. |
 
 ---
 
@@ -1218,3 +1230,4 @@ permutation_importance(rf, X_val, y_val, scoring="roc_auc", n_repeats=10)   # va
 - "Trees always win on tables" → no. Logistic regression beat boosting on churn. Always run a linear baseline.
 - Trusted `feature_importances_` → `MonthlyCharges` looked #3 but was useless on validation. Use permutation importance on held-out data.
 - Skipping the baseline → the fancy model (boosting 0.835) looked good until logistic regression scored 0.842.
+- `pd.get_dummies` before training → a single new customer gets different columns and the saved model breaks. Encode inside the Pipeline.

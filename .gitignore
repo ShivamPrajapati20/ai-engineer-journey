@@ -7,3 +7,6 @@ __pycache__/
 .venv/
 .env
 .pytest_cache/
+
+# trained model files: rebuild with run.py, do not commit
+*.joblib
