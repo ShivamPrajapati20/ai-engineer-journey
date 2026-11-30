@@ -55,6 +55,7 @@ One file to review everything learned so far. Updated after every task.
 | 14 | **Report RMSE on validation, with train next to it.** Small gap + big error = underfitting → better features. Seed the split. Linear models need × / ratio / log features, not + or −. One-hot text with `handle_unknown="ignore"`. |
 | 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. PCA: keep components until ~90% cumulative variance. Embeddings + nearest neighbors = semantic search. |
 | 16 | **One tree memorizes; a forest votes; boosting fixes mistakes in sequence.** Ensembles win on tabular data. Compare models on the same split and metric. Explain with permutation importance, not impurity. |
+| 18 | **Problem, Data, Split, Baseline, Model, Evaluate, Package.** Build the dumb baseline first; a model that can't beat logistic regression doesn't ship. |
 
 ---
 
@@ -1140,6 +1141,25 @@ permutation_importance(rf, X_val, y_val, scoring="roc_auc", n_repeats=10)   # va
 
 ---
 
+## Day 18: The ML workflow end to end
+
+### Task 1 + 2: 7 steps and baselines
+- **7 steps:** Problem, Data, Split, Baseline, Model, Evaluate, Package.
+- **Baseline** = the simplest thing that could work; every model must beat it.
+- Churn baselines (AUC / accuracy / recall): majority **0.500 / 0.735 / 0.000**, tenure only 0.759 / 0.732 / 0.000, logistic regression **0.842 / 0.807 / 0.567** ← the bar.
+- Majority = accuracy trap: 73.5% accuracy, zero churners caught.
+- One-feature model can rank well (AUC 0.759) yet never cross 0.5 → recall 0. Threshold matters.
+- Day 16's HistGradientBoosting (0.835) does **not** beat the logistic baseline.
+
+### 🎯 Interview points: Day 18
+| Question | Answer |
+|---|---|
+| Walk me through your ML workflow. | Problem framing, data, split, baseline, model, evaluate, package. |
+| Why build a baseline first? | It sets the bar. Without it you can't tell if a complex model adds value; sometimes the baseline wins. |
+| Which baselines for classification? | Majority class (`DummyClassifier`), a single-feature rule, and a simple logistic regression. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1197,3 +1217,4 @@ permutation_importance(rf, X_val, y_val, scoring="roc_auc", n_repeats=10)   # va
 - Train AUC 1.000 looked perfect → validation was 0.647. Always look at validation; an unlimited decision tree memorizes.
 - "Trees always win on tables" → no. Logistic regression beat boosting on churn. Always run a linear baseline.
 - Trusted `feature_importances_` → `MonthlyCharges` looked #3 but was useless on validation. Use permutation importance on held-out data.
+- Skipping the baseline → the fancy model (boosting 0.835) looked good until logistic regression scored 0.842.
