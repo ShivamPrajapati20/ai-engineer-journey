@@ -16,7 +16,7 @@ Result: about **50 study days instead of 75**, with nothing important dropped.
 
 | Topic | Days | Decision | Why |
 |---|---|---|---|
-| ML wrap-up | 16, 18, 19 | ✅ Keep, compressed | Interview basics + one classic ML project |
+| ML wrap-up | 16, 18, 19 | ✅ Keep, compressed | Interview basics. Day 19 project skipped: a classic ML project is already on my resume; only its 2 interview answers are kept |
 | Gradient descent | 17 | ⏭️ Skip | Covered on Day 13 |
 | Neural nets, CNN, RNN, GPT from scratch, HF, NLP project | 20 to 29 | ✂️ **2 days, concepts only** | Interviews ask about transformers, attention, tokens; AI Engineers rarely build CNNs |
 | LLM core, prompting, tool calling, embeddings, cost | 30 to 36 | ✅ Keep | Core of every AI Engineer interview |
@@ -40,11 +40,10 @@ Paid courses (Andrew Ng on Coursera) are skipped; concepts are taught in the ses
 | # | Project | Shows |
 |---|---|---|
 | 1 | LLM Chat Service ✅ | FastAPI, SSE streaming, auth, error handling, tests, Docker |
-| 2 | **Churn Risk API** (Day 19) | Gradient boosting, evaluation, served with FastAPI + Docker |
-| 3 | **Enterprise RAG Assistant** (Projects 2 + 3) | Hybrid search, reranking, citations, metadata filters, evals |
-| 4 | **Research Agent** (Projects 4 + 5) | Tool calling, agents, LangGraph, tracing |
-| 5 | **Document Intelligence** (Project 6) | PDF parsing, structured extraction (MTRs), validation |
-| 6 | **Capstone** (Project 7) | Everything together, deployed with a live URL |
+| 2 | **Enterprise RAG Assistant** (Projects 2 + 3) | Hybrid search, reranking, citations, metadata filters, evals |
+| 3 | **Research Agent** (Projects 4 + 5) | Tool calling, agents, LangGraph, tracing |
+| 4 | **Document Intelligence** (Project 6) | PDF parsing, structured extraction (MTRs), validation |
+| 5 | **Capstone** (Project 7) | Everything together, deployed with a live URL |
 
 Every project README reports real numbers (AUC, latency, accuracy, cost).
 

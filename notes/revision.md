@@ -1181,6 +1181,14 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 
 ---
 
+## Day 19: Two ML interview answers
+
+- **"Why did the model flag this?"** → top features from permutation importance on validation: tenure, two-year contract, fiber internet.
+- **"How do you know it's good?"** → beats 3 baselines on the same stratified split (0.500 / 0.759 / **0.842**), a fancier model didn't beat it, AUC + recall instead of accuracy, leakage checked (`ChurnReason` 1.000 caught).
+- Fraud project skipped (already on resume); answer these two for it with its own numbers.
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
