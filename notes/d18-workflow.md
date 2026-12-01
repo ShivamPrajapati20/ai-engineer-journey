@@ -64,3 +64,40 @@ load -> split -> pipeline -> fit -> evaluate -> joblib.dump
 ```
 
 `churn_model.joblib` and [`metrics.json`](../labs/d18-e2e/metrics.json) were created. AUC matches the logistic baseline (0.842).
+
+## Task 4: Hunt for leakage
+
+### Two kinds
+
+| Kind | Meaning | Example |
+|---|---|---|
+| **Target leakage** | A feature holds the answer and isn't known at prediction time | A page of the answer key slipped into the exam |
+| **Train-test contamination** | Validation information gets into training | Seeing the mock test questions before the test (Day 13) |
+
+**The question for every column:** "At the moment I make the prediction, will I know this value?" If not, drop it.
+
+### Experiment: a leaky column
+
+Code: [`labs/d18-e2e/leakage.py`](../labs/d18-e2e/leakage.py)
+
+`ChurnReason` ("Competitor offer", "Price too high", ...) is only filled **after** a customer leaves. I simulated it (the bigger IBM version of this Telco dataset has real columns like `Churn Reason` and `Churn Score`).
+
+| Features | Validation AUC |
+|---|---|
+| With `ChurnReason` | **1.000** (too good to be true) |
+| Without `ChurnReason` | 0.842 |
+
+**Feature to drop in production: `ChurnReason`.** It's written after the churn happens, so for the customers we actually score (still active) it's always empty. The model learned "reason filled = churned", which is perfect in training and useless in production.
+
+**Red flag:** a validation score close to 1.0 on a hard business problem almost always means leakage, not a great model.
+
+### Audit of my churn pipeline (`run.py`)
+
+| Check | Result |
+|---|---|
+| Duplicate customers (same row in train and validation) | 0 ✅ |
+| Scaler and encoder fit only on training rows | ✅ inside the Pipeline |
+| `TotalCharges` blanks filled with a constant (0), not a dataset statistic | ✅ nothing learned from validation |
+| Every column known at prediction time | ✅ except one caveat below |
+
+**Caveat, `tenure` and `TotalCharges`:** in this snapshot, a churned customer's values stop at the month they left. In production they must be computed **as of the prediction date** from billing data, never from a later snapshot.

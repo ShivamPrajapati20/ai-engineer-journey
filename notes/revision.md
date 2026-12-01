@@ -55,7 +55,7 @@ One file to review everything learned so far. Updated after every task.
 | 14 | **Report RMSE on validation, with train next to it.** Small gap + big error = underfitting → better features. Seed the split. Linear models need × / ratio / log features, not + or −. One-hot text with `handle_unknown="ignore"`. |
 | 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. PCA: keep components until ~90% cumulative variance. Embeddings + nearest neighbors = semantic search. |
 | 16 | **One tree memorizes; a forest votes; boosting fixes mistakes in sequence.** Ensembles win on tabular data. Compare models on the same split and metric. Explain with permutation importance, not impurity. |
-| 18 | **Problem, Data, Split, Baseline, Model, Evaluate, Package.** Build the dumb baseline first; a model that can't beat logistic regression doesn't ship. |
+| 18 | **Problem, Data, Split, Baseline, Model, Evaluate, Package.** Build the dumb baseline first; a model that can't beat logistic regression doesn't ship. Check every column: known at prediction time? |
 
 ---
 
@@ -1160,6 +1160,13 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 - Encode **inside** the Pipeline (`OneHotEncoder`), not `pd.get_dummies`: one new row would get different columns. The Pipeline remembers training columns.
 - Save metrics to `metrics.json`; git-ignore `*.joblib` (rebuildable output).
 
+### Task 4: Leakage hunt
+- **Target leakage** = a feature holds the answer and isn't known at prediction time. **Contamination** = validation info gets into training.
+- Test every column: "At prediction time, will I know this value?" No → drop it.
+- Fake `ChurnReason` (only filled after leaving): AUC **1.000** with it, 0.842 without. Drop it in production: always empty for active customers.
+- Validation near 1.0 on a hard problem = suspect leakage first.
+- Audit: 0 duplicates, preprocessing inside the Pipeline, constant fill. Compute `tenure` / `TotalCharges` as of the prediction date.
+
 ### 🎯 Interview points: Day 18
 | Question | Answer |
 |---|---|
@@ -1169,6 +1176,8 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 | How do you make training reproducible? | Fix the random seed everywhere (split and model), pin library versions, keep the whole loop in one script. |
 | Why not `pd.get_dummies` in production? | On new data it creates a different set of columns. Put the encoder inside the Pipeline so the saved model expects raw input. |
 | How do you serve a trained sklearn model? | `joblib.dump` the whole Pipeline after training; the API `joblib.load`s it once at startup and calls `predict_proba` per request. |
+| What is target leakage? Example? | A feature that contains the outcome or is only known after it, e.g. `ChurnReason` filled only for customers who already left. It gives near-perfect validation scores and fails in production. |
+| How do you detect leakage? | Suspiciously high scores, a single feature dominating importance, and asking for each column whether it's available at prediction time. Also check duplicates across splits. |
 
 ---
 
@@ -1231,3 +1240,4 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 - Trusted `feature_importances_` → `MonthlyCharges` looked #3 but was useless on validation. Use permutation importance on held-out data.
 - Skipping the baseline → the fancy model (boosting 0.835) looked good until logistic regression scored 0.842.
 - `pd.get_dummies` before training → a single new customer gets different columns and the saved model breaks. Encode inside the Pipeline.
+- AUC 1.000 felt like a win → it was a leaky `ChurnReason` column. Too good to be true = leakage.
