@@ -56,6 +56,7 @@ One file to review everything learned so far. Updated after every task.
 | 15 | **KMeans: scale first. Choose k with elbow + silhouette + business sense,** never lowest inertia. PCA: keep components until ~90% cumulative variance. Embeddings + nearest neighbors = semantic search. |
 | 16 | **One tree memorizes; a forest votes; boosting fixes mistakes in sequence.** Ensembles win on tabular data. Compare models on the same split and metric. Explain with permutation importance, not impurity. |
 | 18 | **Problem, Data, Split, Baseline, Model, Evaluate, Package.** Build the dumb baseline first; a model that can't beat logistic regression doesn't ship. Check every column: known at prediction time? |
+| 20 | **Neuron = logistic regression. No activation = one straight line.** Forward → loss → backprop → step. Tables → trees, text/images → neural nets. |
 
 ---
 
@@ -1189,6 +1190,25 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 
 ---
 
+## Day 20: Neural network intuition
+
+- **Neuron** = `w·x + b` → activation = one logistic regression.
+- **Network** = neurons in layers; hidden layers learn their own features (like `QualxSF`, automatically).
+- **ReLU** = negative → 0. Without activations, any number of layers = one linear model. Activations add **bends**; many bends → curves and interactions.
+- Training loop: **forward pass → loss → backprop → gradient descent**, per batch; one full pass = epoch.
+- **Backprop** = chain rule sends the loss gradient backward so each weight learns its share of the error.
+- Tables → trees. Text, images, audio → neural networks.
+
+### 🎯 Interview points: Day 20
+| Question | Answer |
+|---|---|
+| What is a neuron? | A weighted sum plus bias, passed through an activation. One neuron ≈ logistic regression. |
+| Why do we need activation functions? | Without them, stacked layers collapse into a single linear model and can't learn non-linear patterns. |
+| What is backpropagation? | Using the chain rule to compute the gradient of the loss for every weight, from the output layer back to the input. |
+| Why not use neural nets for tabular data? | Gradient-boosted trees usually match or beat them with less data, less tuning, and are easier to explain. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1249,3 +1269,4 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 - Skipping the baseline → the fancy model (boosting 0.835) looked good until logistic regression scored 0.842.
 - `pd.get_dummies` before training → a single new customer gets different columns and the saved model breaks. Encode inside the Pipeline.
 - AUC 1.000 felt like a win → it was a leaky `ChurnReason` column. Too good to be true = leakage.
+- "ReLU multiplies features" → no. It adds a bend; many bends let the network learn curves and `a × b` interactions.
