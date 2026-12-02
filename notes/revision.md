@@ -57,6 +57,7 @@ One file to review everything learned so far. Updated after every task.
 | 16 | **One tree memorizes; a forest votes; boosting fixes mistakes in sequence.** Ensembles win on tabular data. Compare models on the same split and metric. Explain with permutation importance, not impurity. |
 | 18 | **Problem, Data, Split, Baseline, Model, Evaluate, Package.** Build the dumb baseline first; a model that can't beat logistic regression doesn't ship. Check every column: known at prediction time? |
 | 20 | **Neuron = logistic regression. No activation = one straight line.** Forward → loss → backprop → step. Tables → trees, text/images → neural nets. |
+| 25 | **Attention = Q·K scores → softmax → mix V.** Transformers are parallel; GPT predicts the next token and repeats. Everything is billed in tokens. |
 
 ---
 
@@ -1209,6 +1210,26 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 
 ---
 
+## Day 25: Attention & the Transformer
+
+- **Token** ≈ 4 chars ≈ ¾ word. Cost, limits and streaming are all per token.
+- **Attention:** each token's **Query** is matched with every **Key** → softmax scores → weighted mix of **Values**. `it` → mostly "animal".
+- **Multi-head:** several attention heads in parallel, each learning a different relationship.
+- Transformer beat RNNs: reads all tokens in **parallel** (fast on GPUs) and links distant words directly. **Position encoding** keeps word order.
+- GPT = **next-token prediction**, repeated. **Context window** = tokens it can see at once.
+
+### 🎯 Interview points: Day 25
+| Question | Answer |
+|---|---|
+| What is a token? | A piece of text (~¾ of an English word). LLM cost and context limits are measured in tokens. |
+| Explain attention. | Each token builds a query, compares it with every token's key, softmaxes the scores, and takes a weighted sum of their values. |
+| Why multi-head attention? | Different heads capture different relationships (syntax, coreference, meaning) at the same time. |
+| Why did Transformers replace RNNs? | Parallel processing on GPUs and direct connections between distant tokens; RNNs are sequential and forget long context. |
+| How does an LLM generate text? | Predicts a probability for every possible next token, picks one, appends it, repeats. |
+| What is the context window? | The maximum number of tokens the model can attend to in one call. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1270,3 +1291,4 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 - `pd.get_dummies` before training → a single new customer gets different columns and the saved model breaks. Encode inside the Pipeline.
 - AUC 1.000 felt like a win → it was a leaky `ChurnReason` column. Too good to be true = leakage.
 - "ReLU multiplies features" → no. It adds a bend; many bends let the network learn curves and `a × b` interactions.
+- Answering "how does it know `it` = animal?" with just "attention" → explain Q/K/V: query of `it` scores highest against `animal`'s key.
