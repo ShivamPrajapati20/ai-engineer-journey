@@ -58,6 +58,7 @@ One file to review everything learned so far. Updated after every task.
 | 18 | **Problem, Data, Split, Baseline, Model, Evaluate, Package.** Build the dumb baseline first; a model that can't beat logistic regression doesn't ship. Check every column: known at prediction time? |
 | 20 | **Neuron = logistic regression. No activation = one straight line.** Forward → loss → backprop → step. Tables → trees, text/images → neural nets. |
 | 25 | **Attention = Q·K scores → softmax → mix V.** Transformers are parallel; GPT predicts the next token and repeats. Everything is billed in tokens. |
+| 30 | **Temperature / top_p act on logits.** Current Claude API rejects them (400). Cost = tokens × price; output ≈ 5× input; model choice is a 40× lever. |
 
 ---
 
@@ -1230,6 +1231,26 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 
 ---
 
+## Day 30: LLM core concepts
+
+- Lifecycle: text → tokens → embeddings → forward pass → **logits** → sampling → next token → repeat → detokenize. **Temperature and top_p act at the logits step.**
+- **Temperature** divides logits before softmax: 0 = greedy (same answer every time), high = flatter odds, rare tokens appear.
+- **top_p** keeps only the top tokens summing to `top_p`, drops the long tail. Change one knob, not both.
+- **Claude API 2026-10-21 removed `temperature` / `top_p` / `top_k`:** sending them → HTTP 400. Omit them.
+- Cost: 10,000 requests × (2,000 in + 500 out) = **$4.50 on Haiku 5.5** ($0.10 / $0.50 per MTok), $90 Sonnet 5.5, $180 Opus 5.5.
+- Output tokens cost 5× input → cap `max_tokens`. Haiku 5.5 prompts > 100K tokens cost 5× for the whole request.
+
+### 🎯 Interview points: Day 30
+| Question | Answer |
+|---|---|
+| What does temperature do? | Scales the logits before softmax. Low → deterministic, picks the top token. High → more random, more diverse. |
+| What is top_p (nucleus sampling)? | Sample only from the smallest set of top tokens whose total probability reaches p. |
+| Where in generation do they act? | On the logits after the forward pass, before choosing the next token. The model itself is unchanged. |
+| How do you estimate LLM cost? | (requests × input tokens × input price) + (requests × output tokens × output price), per million tokens. |
+| How do you cut LLM cost? | Cheaper model that passes evals, cap output tokens, shorter prompts, caching, batching. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1292,3 +1313,5 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 - AUC 1.000 felt like a win → it was a leaky `ChurnReason` column. Too good to be true = leakage.
 - "ReLU multiplies features" → no. It adds a bend; many bends let the network learn curves and `a × b` interactions.
 - Answering "how does it know `it` = animal?" with just "attention" → explain Q/K/V: query of `it` scores highest against `animal`'s key.
+- Sending `temperature` or `top_p` to the current Claude API → HTTP 400. Leave them out.
+- Forgetting output tokens are pricier → output was 20% of tokens but 56% of the bill.
