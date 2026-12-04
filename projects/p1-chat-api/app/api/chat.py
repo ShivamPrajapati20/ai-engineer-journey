@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.core.log import log_llm_call
 from app.core.security import require_api_key
 from app.core.errors import provider_error_to_status
+from app.core.prompting import wrap_user_input
 
 from app.schemas import ChatRequest, ChatResponse
 
@@ -35,7 +36,7 @@ def chat(request: ChatRequest) -> ChatResponse:
         model=settings.model_name,
         max_tokens=request.max_tokens,
         system=SYSTEM_PROMPT,
-        messages=[{"role":"user","content":request.prompt}]
+        messages=[{"role": "user", "content": wrap_user_input(request.prompt)}]
     )
 
     answer = "".join(block.text for block in message.content if block.type == "text")
@@ -71,7 +72,7 @@ def chat_stream(request: ChatRequest) -> StreamingResponse:
                 model=settings.model_name,
                 max_tokens=request.max_tokens,
                 system=SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": request.prompt}],
+                messages=[{"role": "user", "content": wrap_user_input(request.prompt)}],
             ) as stream:
                 for text in stream.text_stream:                       # each small piece of text as it is generated
                     yield sse("token", {"text": text})
