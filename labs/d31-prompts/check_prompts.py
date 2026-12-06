@@ -1,7 +1,7 @@
 """Day 31: system_v1 vs system_v2 against injection attacks and the output format.
 
-Run from projects/p1-chat-api (it reads the API key from that folder's .env):
-    python ../../labs/d31-prompts/check_prompts.py
+Run it from any folder (it uses Project 1's .env for the API key):
+    python labs/d31-prompts/check_prompts.py
 About 28 Haiku calls, well under one cent.
 """
 import json
@@ -10,7 +10,9 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, os.getcwd())
+PROJECT = Path(__file__).resolve().parents[2] / "projects" / "p1-chat-api"
+sys.path.insert(0, str(PROJECT))
+os.chdir(PROJECT)   # so .env and prompts/ are found
 from anthropic import Anthropic  # noqa: E402
 
 from app.core.config import settings  # noqa: E402
@@ -78,5 +80,5 @@ for v in PROMPTS:
     ok = sum(s["ok"] for s in results[v]["format"])
     print(f"format {v}: {ok}/{len(FORMAT_PROMPTS)} replies in the ANSWER/DETAILS shape")
 
-Path(__file__).with_name("results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+Path(__file__).resolve().with_name("results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 print("\nSaved results.json (open it to read the actual replies)")
