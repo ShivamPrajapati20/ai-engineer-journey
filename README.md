@@ -16,7 +16,7 @@ Full scope (user, question, corpus, quality bar): [`docs/capstone-brief.md`](doc
 
 | # | Project | Day | Folder |
 |---|---------|----:|--------|
-| 1 | LLM Chat Service ✅ | 10 | [`projects/p1-chat-api`](projects/p1-chat-api) |
+| 1 | LLM Chat Service ✅ (prompt v2 on Day 31) | 10 | [`projects/p1-chat-api`](projects/p1-chat-api) |
 | 2 | Chat With Your Documents | 44 | `projects/p2-doc-chat` |
 | 3 | Enterprise Knowledge Assistant | 46 | `projects/p3-knowledge-assistant` |
 | 4 | Research Agent | 57 | `projects/p4-research-agent` |
@@ -63,3 +63,4 @@ docs/architecture/   Mermaid diagrams: current-state, target-state, p5-graph, se
 - **Day 20:** Neural network intuition (focused plan, concepts only): neuron = logistic regression, why activations matter, forward → loss → backprop → step → [`notes/d20-nn.md`](notes/d20-nn.md)
 - **Day 25:** Transformer concepts: tokens, attention (Q/K/V), multi-head, why it beat RNNs, next-token prediction, context window → [`notes/d25-transformer.md`](notes/d25-transformer.md)
 - **Day 30:** LLM core concepts: temperature / top_p simulated on logits (removed from the current Claude API), generation lifecycle, cost of 10,000 requests = $4.50 on Haiku 5.5 vs $180 on Opus 5.5 → [`notes/d30-settings.md`](notes/d30-settings.md) · [`notes/d30-cost.md`](notes/d30-cost.md) · [`labs/d30-llm`](labs/d30-llm)
+- **Day 31:** Prompting: Project 1 upgraded to `system_v2` (XML-delimited user input, tag escaping in code, canary, fixed `ANSWER`/`DETAILS` shape). Real calls: attacks blocked 4/4, consistent shape **0/10 → 10/10** → [`notes/d31-prompts.md`](notes/d31-prompts.md) · [`labs/d31-prompts`](labs/d31-prompts)

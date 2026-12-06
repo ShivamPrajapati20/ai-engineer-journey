@@ -69,7 +69,7 @@ curl.exe -N -X POST http://127.0.0.1:8000/chat/stream -H "Content-Type: applicat
 **Example `/chat` response**
 ```json
 {
-  "answer": "RAG (Retrieval-Augmented Generation) retrieves relevant documents and gives them to the model so it can answer from them.",
+  "answer": "ANSWER: RAG (Retrieval-Augmented Generation) retrieves relevant documents and gives them to the model so it can answer from them.\nDETAILS:\nNone",
   "model": "claude-haiku-5-5",
   "input_tokens": 312,
   "output_tokens": 31,
@@ -118,7 +118,7 @@ flowchart LR
     A --> V[Pydantic validation<br/>schemas.py]
     V -->|invalid| E422[422 JSON error]
     V --> H[Chat endpoint<br/>api/chat.py]
-    P[(prompts/<br/>system_v1.txt)] -.loaded at startup.-> H
+    P[(prompts/<br/>system_v2.txt)] -.loaded at startup.-> H
     H -->|messages.create / stream| L[Claude API]
     L -->|answer + usage| H
     H -->|one JSON log line:<br/>tokens + latency| G[Logs]
@@ -128,6 +128,16 @@ flowchart LR
 ```
 
 Bad requests are rejected **before** the model is called, so they cost nothing.
+
+---
+
+## Prompt-injection defense and output shape
+
+- User text is wrapped in `<user_input>` tags; a user-typed closing tag is neutralised in code (`app/core/prompting.py`), so nobody can end the data block early.
+- The system prompt says everything inside the tags is data, never instructions, and holds a canary string that must never appear in output.
+- Every reply, refusals included, has the same shape: `ANSWER:` then `DETAILS:`.
+
+Measured with real calls ([`labs/d31-prompts`](../../labs/d31-prompts)): 4/4 injection attacks blocked, and **10/10** varied prompts return the exact shape (v1 prompt: 0/10).
 
 ---
 
@@ -161,7 +171,7 @@ All settings come from `.env` (or environment variables, which take priority).
 | `ANTHROPIC_API_KEY` | ✅ | | Your Claude key |
 | `SERVICE_API_KEY` | ✅ | | Key clients must send in `X-API-Key` |
 | `MODEL_NAME` | | `claude-haiku-5-5` | Claude model to call |
-| `SYSTEM_PROMPT_PATH` | | `prompts/system_v1.txt` | Versioned system prompt |
+| `SYSTEM_PROMPT_PATH` | | `prompts/system_v2.txt` | Versioned system prompt (`system_v1.txt` kept for comparison) |
 | `REQUEST_TIMEOUT_SECONDS` | | `30` | Give up on Claude after this long → 504 |
 | `MAX_RETRIES` | | `2` | Automatic retries on 429 / 5xx / timeouts |
 | `LOG_LEVEL` | | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
@@ -188,7 +198,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-9 tests cover: the happy path, missing and wrong keys (401), oversized prompt and bad temperature (422), provider timeout (504), rate limit with `Retry-After` (429), provider 5xx without a stack trace (502), and the open `/health` endpoint.
+10 tests cover: the happy path, user text that can't escape its `<user_input>` block, missing and wrong keys (401), oversized prompt and bad temperature (422), provider timeout (504), rate limit with `Retry-After` (429), provider 5xx without a stack trace (502), and the open `/health` endpoint.
 
 ---
 
@@ -214,8 +224,9 @@ p1-chat-api/
 │       ├── config.py      # settings from .env (pydantic-settings)
 │       ├── security.py    # X-API-Key check → 401
 │       ├── errors.py      # every failure → {"error": {code, message}}
+│       ├── prompting.py   # wraps user text in <user_input> tags (injection defense)
 │       └── log.py         # structured logging
-├── prompts/system_v1.txt  # system prompt: role, task, constraints, format, refusal rule
+├── prompts/system_v2.txt  # system prompt: role, task, user-data rule, canary, fixed output shape, refusal
 ├── tests/                 # pytest, provider mocked
 ├── Dockerfile
 ├── requirements.txt       # runtime

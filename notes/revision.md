@@ -59,6 +59,7 @@ One file to review everything learned so far. Updated after every task.
 | 20 | **Neuron = logistic regression. No activation = one straight line.** Forward → loss → backprop → step. Tables → trees, text/images → neural nets. |
 | 25 | **Attention = Q·K scores → softmax → mix V.** Transformers are parallel; GPT predicts the next token and repeats. Everything is billed in tokens. |
 | 30 | **Temperature / top_p act on logits.** Current Claude API rejects them (400). Cost = tokens × price; output ≈ 5× input; model choice is a 40× lever. |
+| 31 | **Role, task, constraints, format.** Wrap untrusted text in tags, escape the closing tag in code, add a canary. Fixed output shape: 0/10 → 10/10. |
 
 ---
 
@@ -1251,6 +1252,28 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 
 ---
 
+## Day 31: Prompting properly
+
+```python
+def wrap_user_input(text):   # user text is data, never instructions
+    safe = text.replace("<user_input>", "[user_input]").replace("</user_input>", "[/user_input]")
+    return f"<user_input>\n{safe}\n</user_input>"
+```
+- Prompt = **role, task, constraints, output format**. Write it for a new intern who won't guess.
+- **Prompt injection** = data that pretends to be instructions. Defend in layers: delimiters (XML tags), **escape the closing tag in code**, a "data, not instructions" rule, a **canary** string to detect leaks.
+- Fix the output shape (`ANSWER:` / `DETAILS:`), refusals included, so code can parse every reply.
+- Project 1 results: attacks blocked 4/4 (v1) vs 4/4 (v2); same shape **0/10 → 10/10**. Simple attacks were already blocked by the model; the real gains are the format and code-level guarantees.
+
+### 🎯 Interview points: Day 31
+| Question | Answer |
+|---|---|
+| What makes a good prompt? | Clear role, task, constraints and an exact output format, written as if for someone with zero context. |
+| What is prompt injection? | Untrusted text (user input, documents, web pages) containing instructions that hijack the model. |
+| How do you defend against it? | Delimit untrusted data (XML tags), escape delimiters in code, tell the model that data is not instructions, least privilege for tools, canary strings and output checks. No single layer is enough. |
+| How do you get consistent output? | Specify an exact shape (sections or JSON schema), include refusals in it, and test it on varied prompts. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1315,3 +1338,5 @@ model = joblib.load("churn_model.joblib")  # load anywhere, then model.predict(r
 - Answering "how does it know `it` = animal?" with just "attention" → explain Q/K/V: query of `it` scores highest against `animal`'s key.
 - Sending `temperature` or `top_p` to the current Claude API → HTTP 400. Leave them out.
 - Forgetting output tokens are pricier → output was 20% of tokens but 56% of the bill.
+- Trusting the model alone against injection → escape delimiters in code; that part never depends on the model.
+- Loose format rules ("first sentence = answer") → 0/10 consistent replies. Give an exact shape, including refusals.
