@@ -1,0 +1,462 @@
+[
+  {
+    "input": "INVOICE #A-1000\nFrom: Bluebird Office Supply\nDate: January 03, 2026\n- Printer paper box x2 @ 24.50\n- Toner cartridge x1 @ 89.99\nTOTAL DUE: USD 138.99",
+    "parsed": {
+      "vendor": "Bluebird Office Supply",
+      "invoice_number": "A-1000",
+      "invoice_date": "2026-01-03",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 2,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "89.99"
+        }
+      ],
+      "total": "138.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Harbor Coffee Roasters | inv A-1001 | issued 04/02/2026 (day/month/year)\nItems:\n- Printer paper box x3 @ 24.50\n- Toner cartridge x1 @ 90.99\nAmount owed 164.49 EUR",
+    "parsed": {
+      "vendor": "Harbor Coffee Roasters",
+      "invoice_number": "A-1001",
+      "invoice_date": "2026-02-04",
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 3,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "90.99"
+        }
+      ],
+      "total": "164.49"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Hi, this is Pinecrest Cleaning Co. Bill no. A-1002, dated 2026-03-05.\n- Printer paper box x4 @ 24.50\n- Toner cartridge x1 @ 91.99\nPlease pay INR 189.99 within 30 days. Thanks!",
+    "parsed": {
+      "vendor": "Pinecrest Cleaning Co.",
+      "invoice_number": "A-1002",
+      "invoice_date": "2026-03-05",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 4,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "91.99"
+        }
+      ],
+      "total": "189.99"
+    },
+    "all_fields_right": false
+  },
+  {
+    "input": "Vendor=Lone Star Packaging;Number=A-1003;Date=04-06-2026 (month-day-year);Currency=USD\n- Printer paper box x2 @ 24.50\n- Toner cartridge x1 @ 92.99\nGrand total=141.99",
+    "parsed": {
+      "vendor": "Lone Star Packaging",
+      "invoice_number": "A-1003",
+      "invoice_date": "2026-04-06",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 2,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "92.99"
+        }
+      ],
+      "total": "141.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "INVOICE #A-1004\nFrom: Northwind Paper\nDate: May 07, 2026\n- Printer paper box x3 @ 24.50\n- Toner cartridge x1 @ 93.99\nTOTAL DUE: USD 167.49",
+    "parsed": {
+      "vendor": "Northwind Paper",
+      "invoice_number": "A-1004",
+      "invoice_date": "2026-05-07",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 3,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "93.99"
+        }
+      ],
+      "total": "167.49"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Bluebird Office Supply | inv A-1005 | issued 08/06/2026 (day/month/year)\nItems:\n- Printer paper box x4 @ 24.50\n- Toner cartridge x1 @ 94.99\nAmount owed 192.99 EUR",
+    "parsed": {
+      "vendor": "Bluebird Office Supply",
+      "invoice_number": "A-1005",
+      "invoice_date": "2026-06-08",
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 4,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "94.99"
+        }
+      ],
+      "total": "192.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Hi, this is Harbor Coffee Roasters. Bill no. A-1006, dated 2026-07-09.\n- Printer paper box x2 @ 24.50\n- Toner cartridge x1 @ 95.99\nPlease pay INR 144.99 within 30 days. Thanks!",
+    "parsed": {
+      "vendor": "Harbor Coffee Roasters",
+      "invoice_number": "A-1006",
+      "invoice_date": "2026-07-09",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 2,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "95.99"
+        }
+      ],
+      "total": "144.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Vendor=Pinecrest Cleaning Co;Number=A-1007;Date=08-10-2026 (month-day-year);Currency=USD\n- Printer paper box x3 @ 24.50\n- Toner cartridge x1 @ 96.99\nGrand total=170.49",
+    "parsed": {
+      "vendor": "Pinecrest Cleaning Co",
+      "invoice_number": "A-1007",
+      "invoice_date": "2026-08-10",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 3,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "96.99"
+        }
+      ],
+      "total": "170.49"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "INVOICE #A-1008\nFrom: Lone Star Packaging\nDate: September 11, 2026\n- Printer paper box x4 @ 24.50\n- Toner cartridge x1 @ 97.99\nTOTAL DUE: USD 195.99",
+    "parsed": {
+      "vendor": "Lone Star Packaging",
+      "invoice_number": "A-1008",
+      "invoice_date": "2026-09-11",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 4,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "97.99"
+        }
+      ],
+      "total": "195.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Northwind Paper | inv A-1009 | issued 12/10/2026 (day/month/year)\nItems:\n- Printer paper box x2 @ 24.50\n- Toner cartridge x1 @ 98.99\nAmount owed 147.99 EUR",
+    "parsed": {
+      "vendor": "Northwind Paper",
+      "invoice_number": "A-1009",
+      "invoice_date": "2026-10-12",
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 2,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "98.99"
+        }
+      ],
+      "total": "147.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Hi, this is Bluebird Office Supply. Bill no. A-1010, dated 2026-11-13.\n- Printer paper box x3 @ 24.50\n- Toner cartridge x1 @ 99.99\nPlease pay INR 173.49 within 30 days. Thanks!",
+    "parsed": {
+      "vendor": "Bluebird Office Supply",
+      "invoice_number": "A-1010",
+      "invoice_date": "2026-11-13",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 3,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "99.99"
+        }
+      ],
+      "total": "173.49"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Vendor=Harbor Coffee Roasters;Number=A-1011;Date=12-14-2026 (month-day-year);Currency=USD\n- Printer paper box x4 @ 24.50\n- Toner cartridge x1 @ 100.99\nGrand total=198.99",
+    "parsed": {
+      "vendor": "Harbor Coffee Roasters",
+      "invoice_number": "A-1011",
+      "invoice_date": "2026-12-14",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 4,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "100.99"
+        }
+      ],
+      "total": "198.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "INVOICE #A-1012\nFrom: Pinecrest Cleaning Co\nDate: January 15, 2026\n- Printer paper box x2 @ 24.50\n- Toner cartridge x1 @ 101.99\nTOTAL DUE: USD 150.99",
+    "parsed": {
+      "vendor": "Pinecrest Cleaning Co",
+      "invoice_number": "A-1012",
+      "invoice_date": "2026-01-15",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 2,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "101.99"
+        }
+      ],
+      "total": "150.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Lone Star Packaging | inv A-1013 | issued 16/02/2026 (day/month/year)\nItems:\n- Printer paper box x3 @ 24.50\n- Toner cartridge x1 @ 102.99\nAmount owed 176.49 EUR",
+    "parsed": {
+      "vendor": "Lone Star Packaging",
+      "invoice_number": "A-1013",
+      "invoice_date": "2026-02-16",
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 3,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "102.99"
+        }
+      ],
+      "total": "176.49"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Hi, this is Northwind Paper. Bill no. A-1014, dated 2026-03-17.\n- Printer paper box x4 @ 24.50\n- Toner cartridge x1 @ 103.99\nPlease pay INR 201.99 within 30 days. Thanks!",
+    "parsed": {
+      "vendor": "Northwind Paper",
+      "invoice_number": "A-1014",
+      "invoice_date": "2026-03-17",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 4,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "103.99"
+        }
+      ],
+      "total": "201.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Vendor=Bluebird Office Supply;Number=A-1015;Date=04-18-2026 (month-day-year);Currency=USD\n- Printer paper box x2 @ 24.50\n- Toner cartridge x1 @ 104.99\nGrand total=153.99",
+    "parsed": {
+      "vendor": "Bluebird Office Supply",
+      "invoice_number": "A-1015",
+      "invoice_date": "2026-04-18",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 2,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "104.99"
+        }
+      ],
+      "total": "153.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "INVOICE #A-1016\nFrom: Harbor Coffee Roasters\nDate: May 19, 2026\n- Printer paper box x3 @ 24.50\n- Toner cartridge x1 @ 105.99\nTOTAL DUE: USD 179.49",
+    "parsed": {
+      "vendor": "Harbor Coffee Roasters",
+      "invoice_number": "A-1016",
+      "invoice_date": "2026-05-19",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 3,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "105.99"
+        }
+      ],
+      "total": "179.49"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Pinecrest Cleaning Co | inv A-1017 | issued 20/06/2026 (day/month/year)\nItems:\n- Printer paper box x4 @ 24.50\n- Toner cartridge x1 @ 106.99\nAmount owed 204.99 EUR",
+    "parsed": {
+      "vendor": "Pinecrest Cleaning Co",
+      "invoice_number": "A-1017",
+      "invoice_date": "2026-06-20",
+      "currency": "EUR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 4,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "106.99"
+        }
+      ],
+      "total": "204.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Hi, this is Lone Star Packaging. Bill no. A-1018, dated 2026-07-21.\n- Printer paper box x2 @ 24.50\n- Toner cartridge x1 @ 107.99\nPlease pay INR 156.99 within 30 days. Thanks!",
+    "parsed": {
+      "vendor": "Lone Star Packaging",
+      "invoice_number": "A-1018",
+      "invoice_date": "2026-07-21",
+      "currency": "INR",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 2,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "107.99"
+        }
+      ],
+      "total": "156.99"
+    },
+    "all_fields_right": true
+  },
+  {
+    "input": "Vendor=Northwind Paper;Number=A-1019;Date=08-22-2026 (month-day-year);Currency=USD\n- Printer paper box x3 @ 24.50\n- Toner cartridge x1 @ 108.99\nGrand total=182.49",
+    "parsed": {
+      "vendor": "Northwind Paper",
+      "invoice_number": "A-1019",
+      "invoice_date": "2026-08-22",
+      "currency": "USD",
+      "line_items": [
+        {
+          "description": "Printer paper box",
+          "quantity": 3,
+          "unit_price": "24.5"
+        },
+        {
+          "description": "Toner cartridge",
+          "quantity": 1,
+          "unit_price": "108.99"
+        }
+      ],
+      "total": "182.49"
+    },
+    "all_fields_right": true
+  }
+]

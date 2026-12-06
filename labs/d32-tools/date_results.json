@@ -1,0 +1,50 @@
+[
+  {
+    "question": "How many business days (Mon-Fri) from 2026-03-02 (inclusive) to 2026-11-17 (exclusive)?",
+    "truth": "186",
+    "no_tool": "186 OK (707 output tokens)",
+    "with_tool": "186 OK (83 output tokens)"
+  },
+  {
+    "question": "How many business days from 2026-01-05 (inclusive) to 2027-02-26 (exclusive)?",
+    "truth": "299",
+    "no_tool": "299 OK (463 output tokens)",
+    "with_tool": "299 OK (83 output tokens)"
+  },
+  {
+    "question": "An invoice is due 45 business days after 2026-12-07. What is the due date (YYYY-MM-DD)?",
+    "truth": "2027-02-08",
+    "no_tool": "2027-02-08 OK (831 output tokens)",
+    "with_tool": "2027-02-08 OK (83 output tokens)"
+  },
+  {
+    "question": "What date is 137 business days after 2026-02-16 (YYYY-MM-DD)?",
+    "truth": "2026-08-26",
+    "no_tool": "2026-08-26 OK (591 output tokens)",
+    "with_tool": "2026-08-26 OK (83 output tokens)"
+  },
+  {
+    "question": "How many business days from 2026-07-01 (inclusive) to 2026-12-24 (exclusive)?",
+    "truth": "126",
+    "no_tool": "126 OK (587 output tokens)",
+    "with_tool": "126 OK (83 output tokens)"
+  },
+  {
+    "question": "What date is 250 business days after 2026-05-11 (YYYY-MM-DD)?",
+    "truth": "2027-04-26",
+    "no_tool": "2027-04-26 OK (669 output tokens)",
+    "with_tool": "2027-04-26 OK (83 output tokens)"
+  },
+  {
+    "question": "How many business days from today (inclusive) until 2027-01-29 (exclusive)?",
+    "truth": "39",
+    "no_tool": "281 WRONG (722 output tokens)",
+    "with_tool": "39 OK (119 output tokens)"
+  },
+  {
+    "question": "Invoice A-1007 in our ledger is due a number of business days after its invoice date (see its terms). What is its due date (YYYY-MM-DD)?",
+    "truth": "2026-09-21",
+    "no_tool": "I can't determine this: I don't have access to your ledger, so I don't know invoice A-1007's invoice date or payment terms. Please share the invoice date and the number of business days in its terms. WRONG (206 output tokens)",
+    "with_tool": "2026-09-21 OK (141 output tokens)"
+  }
+]

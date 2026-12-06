@@ -60,6 +60,7 @@ One file to review everything learned so far. Updated after every task.
 | 25 | **Attention = Q·K scores → softmax → mix V.** Transformers are parallel; GPT predicts the next token and repeats. Everything is billed in tokens. |
 | 30 | **Temperature / top_p act on logits.** Current Claude API rejects them (400). Cost = tokens × price; output ≈ 5× input; model choice is a 40× lever. |
 | 31 | **Role, task, constraints, format.** Wrap untrusted text in tags, escape the closing tag in code, add a canary. Fixed output shape: 0/10 → 10/10. |
+| 32 | **Schema in, validated object out** (`messages.parse`). Model asks for tools, your code runs them. Tools: unknown facts, private data, actions, fewer tokens. |
 
 ---
 
@@ -1274,6 +1275,30 @@ def wrap_user_input(text):   # user text is data, never instructions
 
 ---
 
+## Day 32: Structured output & tool calling
+
+```python
+resp = client.messages.parse(model=MODEL, max_tokens=600, output_format=Invoice, messages=[...])
+inv = resp.parsed_output     # validated Pydantic object
+```
+- **Structured outputs** (`output_config.format` / `messages.parse`) = constrained decoding → always valid JSON. Invoices: **20/20 parsed**, 20/20 fields right (after fixing my own checker).
+- JSON techniques: schema in prompt (unenforced), **prefill (400 on current models)**, tool-based (a workaround), structured outputs ✅.
+- **Tool loop:** user + tools → model returns `tool_use` (`stop_reason="tool_use"`) → **our code runs it** → `tool_result` with the same `tool_use_id` → final answer.
+- Date agent: without tools **6/8** (fails on today's date and private ledger), with tools **8/8**; output tokens **4,776 → 758**.
+- Thinking models spend `max_tokens` on thinking first: too low → **empty reply**. Check `stop_reason`.
+- Tools are for: unknown facts, private data, actions, and cheap exact math.
+
+### 🎯 Interview points: Day 32
+| Question | Answer |
+|---|---|
+| How do you get reliable JSON from an LLM? | Structured outputs / constrained decoding with a schema (Pydantic → `messages.parse`), then validate. Don't regex prose. |
+| Walk me through a tool call. | Send tools with the request; model replies `tool_use` with name + input; your code executes it; send back `tool_result` with the same id; model writes the final answer. Loop until `stop_reason` isn't `tool_use`. |
+| Who executes the tool? | Your application, never the model. That's where you enforce permissions, validation and limits. |
+| Why give a model tools if it can reason? | It can't know current or private data or take actions, and tools are cheaper and deterministic (758 vs 4,776 tokens in my test). |
+| What's prefilling and does it still work? | Starting the assistant reply (e.g. with `{`). Current Claude models reject it with a 400; use structured outputs. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1340,3 +1365,6 @@ def wrap_user_input(text):   # user text is data, never instructions
 - Forgetting output tokens are pricier → output was 20% of tokens but 56% of the bill.
 - Trusting the model alone against injection → escape delimiters in code; that part never depends on the model.
 - Loose format rules ("first sentence = answer") → 0/10 consistent replies. Give an exact shape, including refusals.
+- `max_tokens` too low on a thinking model → empty answer that looks "wrong". Check `stop_reason`.
+- A strict eval checker marked a correct extraction wrong ("Co." vs "Co"). Open every failure before trusting the score.
+- Prefilling the assistant turn → HTTP 400 on current Claude models.

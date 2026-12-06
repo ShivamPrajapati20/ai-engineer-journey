@@ -1,0 +1,52 @@
+[
+  {
+    "step": "1. user -> model (question + tool list)",
+    "payload": {
+      "role": "user",
+      "content": "Should I take a jacket in Houston today?"
+    }
+  },
+  {
+    "step": "2. model -> app (stop_reason=tool_use)",
+    "payload": [
+      {
+        "id": "toolu_0167t88eBrfm959bA8NQBVyk",
+        "caller": {
+          "type": "direct"
+        },
+        "input": {
+          "city": "Houston"
+        },
+        "name": "get_weather",
+        "type": "tool_use"
+      }
+    ]
+  },
+  {
+    "step": "3. app -> model (tool_result)",
+    "payload": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_0167t88eBrfm959bA8NQBVyk",
+          "content": "{\"city\": \"Houston\", \"temp_f\": 68, \"condition\": \"Partly cloudy\"}"
+        }
+      ]
+    }
+  },
+  {
+    "step": "4. model -> user (stop_reason=end_turn)",
+    "payload": [
+      {
+        "signature": "CAQSzAUKEAgUGAI4AUIIdGhpbmtpbmcSDDxppmXTi8Q5KZjpaxoMY4z/cfp2vE5+eyrSIjBAsQnbzcL5Wgc1nNM3RLAaoFTK09kG/X9y7pwPmXfj90QkNH7vCaRtF6zzK0h9sYsq6QS0h2pLDfji5OGHCYGzr9QECiTrspgPvfk8gYUxmx1lPtLQi31du2RZvipeFKc0oN2dCOtMk9ROv/uYKhoUYtShfyo7pFxCshUyLkvOCvd3DwMAsdnUnLoNr7DletFUCEIMN+BNbI+Lybsl+KcIkU3zH17/xmCMWdd+rmQac+6tWEbbxDC8YwfTBukQaIXIIY8Agz/bMI0d4WlRgSSAJ3V0IuFYiU2Y8l0zDT8BYe8cUa20py9LRS8sGNSLgD0eoTJ87w7oH9UgpcqA8W3yQ/6z4jpGoUeh2E8x7oz/K6hCqHAe5Rw8PKyJuGsrGdf3cL6qrpn1UuyjrW0CWU4Qun3P8dPKzD8Nxgqhs+YAfBU1sqmBT4wNygSQO4yQXx9buHczct6heO7FDU7WK3l2SoRlYQ5snc9Y+o+DzXMeou45Pi5LqIhxk37JNkqt2LQXcBpcL33n9R3D3j4h4yc8wEtJFLiCtNyBolRh+l11IqbT7avFum1Is3bk+oOtpJBCXNBbZCG8yqt+GFHX1Rrp7i+8WnQJo/rpU9NJ6hhi5VeIq3GBl+HUNoK+JTRfvw/7fETVIb8Ewo1s5BoZyrwdNCTsiImlQiqqi9jTBH4HBvt9KdGx4stDNi3vWrV4FekQZBTPrbN+JR2zUKqQ261nKbXOFWCzbzHHJFeOkLN8zzFn8vipdIICVv4Hz7/c1aWdmI661T8SLvMIgdOJ7k/SFwVuNan0ZhKfIkWSXdojuyQkZXnK+kTDirsLwBmF6SRJw6aOOOV62xtiqJUBwqBn529PMOntchHK+3kDYVU5xIqAc4n/c5OzVztxRRgB",
+        "thinking": "",
+        "type": "thinking"
+      },
+      {
+        "text": "Probably not. It's 68\u00b0F and partly cloudy in Houston, which is mild. A light layer like a sweatshirt or overshirt would be enough, especially if you'll be indoors with air conditioning or out in the evening when it cools off. A heavy jacket isn't necessary.",
+        "type": "text"
+      }
+    ]
+  }
+]
