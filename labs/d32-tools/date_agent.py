@@ -53,9 +53,10 @@ def run(question: str, use_tools: bool) -> str:
     messages = [{"role": "user", "content": question}]
     for _ in range(5):                                         # the agent loop
         kwargs = {"tools": TOOLS} if use_tools else {}
-        resp = client.messages.create(model=MODEL, max_tokens=300, system=SYSTEM, messages=messages, **kwargs)
+        resp = client.messages.create(model=MODEL, max_tokens=4000, system=SYSTEM, messages=messages, **kwargs)
         if resp.stop_reason != "tool_use":
-            return "".join(b.text for b in resp.content if b.type == "text").strip()
+            text = "".join(b.text for b in resp.content if b.type == "text").strip()
+            return text or f"[no text, stop_reason={resp.stop_reason}]"   # never hide an empty reply
         messages.append({"role": "assistant", "content": [b.model_dump(exclude_none=True) for b in resp.content]})
         results = []
         for b in resp.content:

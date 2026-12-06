@@ -56,7 +56,9 @@ for text, truth in CASES:
         )
         inv: Invoice = resp.parsed_output
         parsed_ok += 1
-        right = all(getattr(inv, k) == v for k, v in truth.items())
+        got = inv.model_dump()
+        got["vendor"] = got["vendor"].rstrip(".")      # "Co." vs "Co" is the same vendor
+        right = all(got[k] == v for k, v in truth.items())
         correct += right
         rows.append({"input": text, "parsed": json.loads(inv.model_dump_json()), "all_fields_right": right})
     except Exception as exc:          # a parse failure would land here
