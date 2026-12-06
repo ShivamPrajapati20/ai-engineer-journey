@@ -1,7 +1,8 @@
 """Task 1: chain-of-thought on 10 multi-step invoice problems.
 
 Built-in thinking is turned OFF for A and B, so the only difference is the prompt.
-  A: answer only          B: "think step by step" in <reasoning>, then <answer>
+  A: answer only          B: show the calculation for each step, then <answer>
+  (v1 of B asked for a <reasoning> section: the API refuses that as "reasoning_extraction")
   C: reference: built-in thinking on, answer only
     python labs/d33-cot/cot.py
 """
@@ -25,7 +26,7 @@ for i in range(10):
 
 PROMPTS = {
     "A_answer_only": "Reply with only the final dollar amount, like 123.45. No other text.",
-    "B_step_by_step": ("Think step by step inside <reasoning> tags: write each calculation. "
+    "B_step_by_step": ("Show the calculation for each step: subtotal, discount, tax, then the amount owed. "
                        "Then give only the final dollar amount inside <answer> tags, like <answer>123.45</answer>."),
     "C_builtin_thinking": "Reply with only the final dollar amount, like 123.45. No other text.",
 }
@@ -36,6 +37,8 @@ def ask(mode: str, question: str) -> tuple[str, int]:
     resp = client.messages.create(model=MODEL, max_tokens=4000, system=PROMPTS[mode],
                                   messages=[{"role": "user", "content": question}], **extra)
     text = "".join(b.text for b in resp.content if b.type == "text")
+    if resp.stop_reason == "refusal":                      # never let a refusal look like a wrong answer
+        print(f"  REFUSED ({mode}): {resp.stop_details}")
     return text, resp.usage.output_tokens
 
 
