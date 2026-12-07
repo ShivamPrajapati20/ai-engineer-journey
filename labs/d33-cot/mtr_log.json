@@ -1,0 +1,17 @@
+[
+  {
+    "heat": "Heat 7H3381",
+    "shown_to_user": "PASS",
+    "hidden_reasoning_summary": "I'm going through each element against its limit: carbon, manganese, phosphorus, sulfur, silicon, nitrogen are all within range, and chromium and nickel fall inside their windows too. Everything passes.\n\n"
+  },
+  {
+    "heat": "Heat 9K1204",
+    "shown_to_user": "FAIL: Cr 17.32 (limit 17.5-19.5)",
+    "hidden_reasoning_summary": "I'm going through each element against its limit: carbon, manganese, phosphorus, sulfur, and silicon all pass, and nickel is within its range. Chromium at 17.32 falls short of the 17.5 minimum, so that one fails.\n\nThe nitrogen check comes out at 0.064 against a 0.10 cap, so it passes, and the chromium shortfall is the only failure, which I'll report as the output.\n\n"
+  },
+  {
+    "heat": "Heat 2B5570",
+    "shown_to_user": "FAIL: C 0.071 (limit 0.07), Ni 10.62 (limit 10.5)",
+    "hidden_reasoning_summary": "I'm checking each element against its limit: carbon at 0.071 is over 0.07 so it fails, nickel at 10.62 is over 10.5 so it fails, and the rest are within range.\n\nI'm writing out the FAIL line now, listing carbon and nickel with their limits.\n\n"
+  }
+]

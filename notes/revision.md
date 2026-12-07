@@ -61,6 +61,7 @@ One file to review everything learned so far. Updated after every task.
 | 30 | **Temperature / top_p act on logits.** Current Claude API rejects them (400). Cost = tokens × price; output ≈ 5× input; model choice is a 40× lever. |
 | 31 | **Role, task, constraints, format.** Wrap untrusted text in tags, escape the closing tag in code, add a canary. Fixed output shape: 0/10 → 10/10. |
 | 32 | **Schema in, validated object out** (`messages.parse`). Model asks for tools, your code runs them. Tools: unknown facts, private data, actions, fewer tokens. |
+| 33 | **Built-in thinking > written CoT scaffold. Never ask for `<reasoning>` in output (refused).** Few-shot: edge cases beat easy examples (17 vs 15 of 20). |
 
 ---
 
@@ -1299,6 +1300,24 @@ inv = resp.parsed_output     # validated Pydantic object
 
 ---
 
+## Day 33: Chain-of-thought & few-shot
+
+- **CoT on current models:** built-in thinking (effort) was the only mode **10/10 in both runs**. A written "show each calculation" scaffold with thinking off: 8/10; answer only: 8 to 9/10.
+- **`reasoning_extraction` refusal:** asking for a `<reasoning>` / `<thinking>` section, a `reasoning` JSON field or "full reasoning" → `stop_reason: "refusal"`, 0 tokens, no fallback. Ask for "the calculation" or a short explanation, or read summarized thinking blocks.
+- **Hidden reasoning pattern:** `thinking={"type": "adaptive", "display": "summarized"}` → log the thinking, show only `<answer>`. MTR check: 3/3 correct, incl. C 0.071 vs 0.07.
+- **Few-shot:** zero-shot 15/20, 3 easy examples 15/20, **3 edge-case examples 17/20**. Easy examples teach nothing new; edge cases teach house rules. State hard rules in words too.
+- 10 to 20 test items are noisy (same prompt: 8/10 then 9/10). Score exactly (cents matter).
+
+### 🎯 Interview points: Day 33
+| Question | Answer |
+|---|---|
+| What is chain-of-thought prompting? | Getting the model to work through intermediate steps before answering. On current models this is mostly built-in thinking, controlled by effort. |
+| How do you show reasoning to users? | Usually you don't: keep reasoning in thinking blocks (summarized for logs/audit) and show a clean answer or a short explanation. |
+| How do you pick few-shot examples? | Cover the cases the model gets wrong and your domain's conventions, keep them varied, and measure on a fixed test set. |
+| Few-shot vs fine-tuning? | Few-shot first: instant, cheap, no training. Fine-tune only when examples in the prompt aren't enough or prompts get too long. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1368,3 +1387,6 @@ inv = resp.parsed_output     # validated Pydantic object
 - `max_tokens` too low on a thinking model → empty answer that looks "wrong". Check `stop_reason`.
 - A strict eval checker marked a correct extraction wrong ("Co." vs "Co"). Open every failure before trusting the score.
 - Prefilling the assistant turn → HTTP 400 on current Claude models.
+- Asking for `<reasoning>` / `<thinking>` tags in the output → `reasoning_extraction` refusal, 0 tokens. Change the prompt, don't retry.
+- A ±1-cent tolerance in the checker hid real mistakes. Score money exactly.
+- Few-shot with obvious examples → no gain. Use the cases the model gets wrong.

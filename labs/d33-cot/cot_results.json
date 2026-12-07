@@ -1,0 +1,192 @@
+[
+  {
+    "question": "An invoice has 3 items at $17.35 and 2 items at $129.90. A 5% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $150. How much is still owed, rounded to the cent?",
+    "truth": "170.70",
+    "A_answer_only": {
+      "got": "170.70",
+      "ok": true,
+      "output_tokens": 252
+    },
+    "B_step_by_step": {
+      "got": "170.70",
+      "ok": true,
+      "output_tokens": 273
+    },
+    "C_builtin_thinking": {
+      "got": "170.70",
+      "ok": true,
+      "output_tokens": 235
+    }
+  },
+  {
+    "question": "An invoice has 4 items at $20.35 and 3 items at $122.90. A 10% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $175. How much is still owed, rounded to the cent?",
+    "truth": "263.51",
+    "A_answer_only": {
+      "got": "263.51",
+      "ok": true,
+      "output_tokens": 128
+    },
+    "B_step_by_step": {
+      "got": "263.51",
+      "ok": true,
+      "output_tokens": 304
+    },
+    "C_builtin_thinking": {
+      "got": "263.51",
+      "ok": true,
+      "output_tokens": 174
+    }
+  },
+  {
+    "question": "An invoice has 5 items at $23.35 and 4 items at $115.90. A 15% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $200. How much is still owed, rounded to the cent?",
+    "truth": "333.99",
+    "A_answer_only": {
+      "got": "333.99",
+      "ok": true,
+      "output_tokens": 157
+    },
+    "B_step_by_step": {
+      "got": "334.00",
+      "ok": true,
+      "output_tokens": 278
+    },
+    "C_builtin_thinking": {
+      "got": "333.99",
+      "ok": true,
+      "output_tokens": 363
+    }
+  },
+  {
+    "question": "An invoice has 6 items at $26.35 and 5 items at $108.90. A 20% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $225. How much is still owed, rounded to the cent?",
+    "truth": "383.45",
+    "A_answer_only": {
+      "got": "383.44",
+      "ok": true,
+      "output_tokens": 128
+    },
+    "B_step_by_step": {
+      "got": "383.45",
+      "ok": true,
+      "output_tokens": 267
+    },
+    "C_builtin_thinking": {
+      "got": "383.45",
+      "ok": true,
+      "output_tokens": 204
+    }
+  },
+  {
+    "question": "An invoice has 7 items at $29.35 and 2 items at $101.90. A 5% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $250. How much is still owed, rounded to the cent?",
+    "truth": "170.86",
+    "A_answer_only": {
+      "got": "170.86",
+      "ok": true,
+      "output_tokens": 161
+    },
+    "B_step_by_step": {
+      "got": "170.87",
+      "ok": true,
+      "output_tokens": 267
+    },
+    "C_builtin_thinking": {
+      "got": "170.86",
+      "ok": true,
+      "output_tokens": 233
+    }
+  },
+  {
+    "question": "An invoice has 8 items at $32.35 and 3 items at $94.90. A 10% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $275. How much is still owed, rounded to the cent?",
+    "truth": "254.50",
+    "A_answer_only": {
+      "got": "254.50",
+      "ok": true,
+      "output_tokens": 206
+    },
+    "B_step_by_step": {
+      "got": "254.50",
+      "ok": true,
+      "output_tokens": 263
+    },
+    "C_builtin_thinking": {
+      "got": "254.50",
+      "ok": true,
+      "output_tokens": 201
+    }
+  },
+  {
+    "question": "An invoice has 9 items at $35.35 and 4 items at $87.90. A 15% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $300. How much is still owed, rounded to the cent?",
+    "truth": "316.25",
+    "A_answer_only": {
+      "got": "316.25",
+      "ok": true,
+      "output_tokens": 163
+    },
+    "B_step_by_step": {
+      "got": "316.25",
+      "ok": true,
+      "output_tokens": 273
+    },
+    "C_builtin_thinking": {
+      "got": "316.25",
+      "ok": true,
+      "output_tokens": 229
+    }
+  },
+  {
+    "question": "An invoice has 10 items at $38.35 and 5 items at $80.90. A 20% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $325. How much is still owed, rounded to the cent?",
+    "truth": "357.41",
+    "A_answer_only": {
+      "got": "357.41",
+      "ok": true,
+      "output_tokens": 143
+    },
+    "B_step_by_step": {
+      "got": "357.41",
+      "ok": true,
+      "output_tokens": 325
+    },
+    "C_builtin_thinking": {
+      "got": "357.41",
+      "ok": true,
+      "output_tokens": 171
+    }
+  },
+  {
+    "question": "An invoice has 11 items at $41.35 and 2 items at $73.90. A 5% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $350. How much is still owed, rounded to the cent?",
+    "truth": "269.75",
+    "A_answer_only": {
+      "got": "269.75",
+      "ok": true,
+      "output_tokens": 166
+    },
+    "B_step_by_step": {
+      "got": "269.75",
+      "ok": true,
+      "output_tokens": 273
+    },
+    "C_builtin_thinking": {
+      "got": "269.75",
+      "ok": true,
+      "output_tokens": 232
+    }
+  },
+  {
+    "question": "An invoice has 12 items at $44.35 and 3 items at $66.90. A 10% discount applies to the subtotal, then 8.25% sales tax is added to the discounted amount. The customer already paid $375. How much is still owed, rounded to the cent?",
+    "truth": "339.03",
+    "A_answer_only": {
+      "got": "339.03",
+      "ok": true,
+      "output_tokens": 154
+    },
+    "B_step_by_step": {
+      "got": "339.03",
+      "ok": true,
+      "output_tokens": 268
+    },
+    "C_builtin_thinking": {
+      "got": "339.03",
+      "ok": true,
+      "output_tokens": 172
+    }
+  }
+]

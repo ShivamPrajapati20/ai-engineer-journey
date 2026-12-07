@@ -55,7 +55,7 @@ for q, truth in CASES:
     for mode in PROMPTS:
         text, used = ask(mode, q)
         got = final_number(text)
-        ok = got is not None and abs(got - truth) <= Decimal("0.01")
+        ok = got == truth                                  # exact to the cent: invoices can't be off by 1c
         score[mode] += ok
         tokens[mode] += used
         row[mode] = {"got": str(got), "ok": ok, "output_tokens": used}

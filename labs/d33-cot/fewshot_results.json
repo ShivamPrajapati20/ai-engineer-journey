@@ -1,0 +1,28 @@
+{
+  "accuracy": {
+    "zero-shot": 15,
+    "few-shot: 3 easy": 15,
+    "few-shot: 3 edge cases": 17
+  },
+  "misses": {
+    "zero-shot": [
+      "Google Cloud - Cloud SQL instance -> Software (want Utilities)",
+      "Azure monthly - app service hosting -> Software (want Utilities)",
+      "DigitalOcean droplets - November -> Software (want Utilities)",
+      "Vercel Pro - website hosting -> Software (want Utilities)",
+      "Heroku - production dynos -> Software (want Utilities)"
+    ],
+    "few-shot: 3 easy": [
+      "Google Cloud - Cloud SQL instance -> Software (want Utilities)",
+      "Azure monthly - app service hosting -> Software (want Utilities)",
+      "DigitalOcean droplets - November -> Software (want Utilities)",
+      "Vercel Pro - website hosting -> Software (want Utilities)",
+      "Heroku - production dynos -> Software (want Utilities)"
+    ],
+    "few-shot: 3 edge cases": [
+      "Azure monthly - app service hosting -> Software (want Utilities)",
+      "Vercel Pro - website hosting -> Software (want Utilities)",
+      "Heroku - production dynos -> Software (want Utilities)"
+    ]
+  }
+}
