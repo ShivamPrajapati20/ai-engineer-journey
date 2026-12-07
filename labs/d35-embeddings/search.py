@@ -63,10 +63,11 @@ QUERIES = [
     ("Where do AWS charges go in the books?", "Cloud hosting bills are booked as Utilities in our ledger."),  # vocabulary mismatch
 ]
 
-for query, expected in QUERIES:
-    hits = search(query)
-    rank = next((r for r, (_, d) in enumerate(hits, 1) if d == expected), None)
-    status = f"right answer at #{rank}" if rank else "MISSED (not in top 3)"
-    print(f"\nQ: {query}   -> {status}")
-    for score, doc in hits:
-        print(f"   {score:.3f}  {doc}")
+if __name__ == "__main__":
+    for query, expected in QUERIES:
+        hits = search(query)
+        rank = next((r for r, (_, d) in enumerate(hits, 1) if d == expected), None)
+        status = f"right answer at #{rank}" if rank else "MISSED (not in top 3)"
+        print(f"\nQ: {query}   -> {status}")
+        for score, doc in hits:
+            print(f"   {score:.3f}  {doc}")
