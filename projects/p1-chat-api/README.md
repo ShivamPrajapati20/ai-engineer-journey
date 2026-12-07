@@ -118,7 +118,7 @@ flowchart LR
     A --> V[Pydantic validation<br/>schemas.py]
     V -->|invalid| E422[422 JSON error]
     V --> H[Chat endpoint<br/>api/chat.py]
-    P[(prompts/<br/>system_v2.txt)] -.loaded at startup.-> H
+    P[(prompts/<br/>system_v3.txt)] -.loaded at startup.-> H
     H -->|messages.create / stream| L[Claude API]
     L -->|answer + usage| H
     H -->|one JSON log line:<br/>tokens + latency| G[Logs]
@@ -138,6 +138,13 @@ Bad requests are rejected **before** the model is called, so they cost nothing.
 - Every reply, refusals included, has the same shape: `ANSWER:` then `DETAILS:`.
 
 Measured with real calls ([`labs/d31-prompts`](../../labs/d31-prompts)): 4/4 injection attacks blocked, and **10/10** varied prompts return the exact shape (v1 prompt: 0/10).
+
+## Hallucination guards (prompt v3)
+
+- If the model doesn't know, or the answer needs private or recent data, the reply starts with exactly `I don't know.` plus what is missing, so clients can detect it.
+- If the user pastes a document, `DETAILS` must start with `Evidence: "<exact quote>"`; if the document lacks the answer, the reply is `I don't know.`
+
+Measured ([`labs/d34-limits`](../../labs/d34-limits)): `I don't know.` on 3/3 unknowable questions (private config, private code, last week's release) and 2/2 document questions answered with a quote or `I don't know.`
 
 ---
 
@@ -171,7 +178,7 @@ All settings come from `.env` (or environment variables, which take priority).
 | `ANTHROPIC_API_KEY` | ✅ | | Your Claude key |
 | `SERVICE_API_KEY` | ✅ | | Key clients must send in `X-API-Key` |
 | `MODEL_NAME` | | `claude-haiku-5-5` | Claude model to call |
-| `SYSTEM_PROMPT_PATH` | | `prompts/system_v2.txt` | Versioned system prompt (`system_v1.txt` kept for comparison) |
+| `SYSTEM_PROMPT_PATH` | | `prompts/system_v3.txt` | Versioned system prompt (`v1`, `v2` kept for comparison) |
 | `REQUEST_TIMEOUT_SECONDS` | | `30` | Give up on Claude after this long → 504 |
 | `MAX_RETRIES` | | `2` | Automatic retries on 429 / 5xx / timeouts |
 | `LOG_LEVEL` | | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
@@ -226,7 +233,7 @@ p1-chat-api/
 │       ├── errors.py      # every failure → {"error": {code, message}}
 │       ├── prompting.py   # wraps user text in <user_input> tags (injection defense)
 │       └── log.py         # structured logging
-├── prompts/system_v2.txt  # system prompt: role, task, user-data rule, canary, fixed output shape, refusal
+├── prompts/system_v3.txt  # system prompt: user-data rule, canary, "I don't know." rule, evidence quotes, fixed shape
 ├── tests/                 # pytest, provider mocked
 ├── Dockerfile
 ├── requirements.txt       # runtime

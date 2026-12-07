@@ -16,7 +16,7 @@ Full scope (user, question, corpus, quality bar): [`docs/capstone-brief.md`](doc
 
 | # | Project | Day | Folder |
 |---|---------|----:|--------|
-| 1 | LLM Chat Service ✅ (prompt v2 on Day 31) | 10 | [`projects/p1-chat-api`](projects/p1-chat-api) |
+| 1 | LLM Chat Service ✅ (prompt v3 on Day 34) | 10 | [`projects/p1-chat-api`](projects/p1-chat-api) |
 | 2 | Chat With Your Documents | 44 | `projects/p2-doc-chat` |
 | 3 | Enterprise Knowledge Assistant | 46 | `projects/p3-knowledge-assistant` |
 | 4 | Research Agent | 57 | `projects/p4-research-agent` |
@@ -66,3 +66,4 @@ docs/architecture/   Mermaid diagrams: current-state, target-state, p5-graph, se
 - **Day 31:** Prompting: Project 1 upgraded to `system_v2` (XML-delimited user input, tag escaping in code, canary, fixed `ANSWER`/`DETAILS` shape). Real calls: attacks blocked 4/4, consistent shape **0/10 → 10/10** → [`notes/d31-prompts.md`](notes/d31-prompts.md) · [`labs/d31-prompts`](labs/d31-prompts)
 - **Day 32:** Structured outputs (20/20 invoices parsed into Pydantic), real 4-message tool-call trace, date agent: 6/8 → **8/8** with tools and 4,776 → 758 output tokens → [`notes/d32-tools.md`](notes/d32-tools.md) · [`labs/d32-tools`](labs/d32-tools)
 - **Day 33:** CoT: built-in thinking 10/10 vs written scaffold 8/10; hit and fixed a `reasoning_extraction` refusal; MTR spec check with hidden reasoning 3/3; few-shot 15 → 15 (easy) → **17/20** (edge cases) → [`notes/d33-cot.md`](notes/d33-cot.md) · [`notes/d33-fewshot.md`](notes/d33-fewshot.md) · [`labs/d33-cot`](labs/d33-cot)
+- **Day 34:** Hallucinations: 4 failure modes with mitigations; Project 1 → `system_v3` ("I don't know." 3/3 on unknowable questions, evidence quotes 2/2); 5 high-stakes prompts reviewed; why RAG beats fine-tuning for freshness → [`notes/d34-limits.md`](notes/d34-limits.md) · [`labs/d34-limits`](labs/d34-limits)

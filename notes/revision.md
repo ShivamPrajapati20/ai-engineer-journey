@@ -62,6 +62,7 @@ One file to review everything learned so far. Updated after every task.
 | 31 | **Role, task, constraints, format.** Wrap untrusted text in tags, escape the closing tag in code, add a canary. Fixed output shape: 0/10 → 10/10. |
 | 32 | **Schema in, validated object out** (`messages.parse`). Model asks for tools, your code runs them. Tools: unknown facts, private data, actions, fewer tokens. |
 | 33 | **Built-in thinking > written CoT scaffold. Never ask for `<reasoning>` in output (refused).** Few-shot: edge cases beat easy examples (17 vs 15 of 20). |
+| 34 | **Allow "I don't know.", demand an exact quote, verify it.** The model can't know private or recent data unless it's in the context: that's why RAG exists. |
 
 ---
 
@@ -1319,6 +1320,24 @@ inv = resp.parsed_output     # validated Pydantic object
 
 ---
 
+## Day 34: Limitations & hallucinations
+
+- LLMs predict likely text, not true text → **wrong answers sound as confident as right ones**.
+- 4 failure modes → mitigations: **fabricated facts** → allow "I don't know."; **fabricated citations** → require an exact quote from a source in context; **wrong arithmetic** → thinking or a tool; **instruction override** → delimiters + escaping (Day 31).
+- Project 1 `system_v3`: unknowable questions **3/3 "I don't know."**, document questions **2/2** (quote or "I don't know."). v2 didn't lie either; v3's gain is a machine-checkable signal.
+- High-stakes: 4/5 correct; Haiku 5.5 price → "I don't know." (fact newer than the model).
+- **The model only knows your private/current data if you put it in the context. That's why RAG exists.** Fine-tuning = a snapshot of training day, stale on new data.
+
+### 🎯 Interview points: Day 34
+| Question | Answer |
+|---|---|
+| Why do LLMs hallucinate? | They generate the most probable continuation, not verified facts, and are trained to always produce an answer. Missing or stale knowledge gets filled with plausible text. |
+| How do you reduce hallucinations? | Ground answers in retrieved context (RAG), allow "I don't know", require citations/quotes and verify them, use tools for math and lookups, and evaluate on known-answer sets. |
+| Why not fine-tune instead of RAG for company knowledge? | Fine-tuning is a snapshot: new data needs retraining, it can't cite sources, and access control is hard. RAG retrieves current documents per query. |
+| How would you detect a fabricated citation? | Require an exact quote and check in code that it appears in the retrieved source. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1391,3 +1410,5 @@ inv = resp.parsed_output     # validated Pydantic object
 - Asking for `<reasoning>` / `<thinking>` tags in the output → `reasoning_extraction` refusal, 0 tokens. Change the prompt, don't retry.
 - A ±1-cent tolerance in the checker hid real mistakes. Score money exactly.
 - Few-shot with obvious examples → no gain. Use the cases the model gets wrong.
+- Scoring on an exact phrase ("I don't know") marked v2 as failing when it said "I can't see your repository". Read the replies before claiming a prompt reduced hallucinations.
+- Asking the model for a fact newer than its training (Haiku 5.5 price) → it can't know. Put the source in the context.
