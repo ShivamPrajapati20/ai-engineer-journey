@@ -63,6 +63,7 @@ One file to review everything learned so far. Updated after every task.
 | 32 | **Schema in, validated object out** (`messages.parse`). Model asks for tools, your code runs them. Tools: unknown facts, private data, actions, fewer tokens. |
 | 33 | **Built-in thinking > written CoT scaffold. Never ask for `<reasoning>` in output (refused).** Few-shot: edge cases beat easy examples (17 vs 15 of 20). |
 | 34 | **Allow "I don't know.", demand an exact quote, verify it.** The model can't know private or recent data unless it's in the context: that's why RAG exists. |
+| 35 | **Normalized embeddings: dot product = cosine.** MiniLM = 384 dims, 256 tokens (rest silently cut → chunk). Embeddings miss IDs, negation and "no answer": add hybrid search, reranking, a threshold. |
 
 ---
 
@@ -1338,6 +1339,32 @@ inv = resp.parsed_output     # validated Pydantic object
 
 ---
 
+## Day 35: Embeddings
+
+```python
+model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+doc_emb = model.encode(DOCS, normalize_embeddings=True)   # (n, 384)
+scores = doc_emb @ model.encode([query], normalize_embeddings=True)[0]
+top3 = np.argsort(scores)[::-1][:3]
+```
+- Embedding = text → vector; similar meaning → close vectors. Normalized → **dot product = cosine**.
+- Paraphrases scored **0.66**, unrelated pairs 0.01 to 0.16.
+- all-MiniLM-L6-v2: **384 dims, 256-token limit**. A 362-token text + a new ending → cosine **1.0000**: the ending was silently cut. → chunk documents.
+- NumPy search over 30 of my sentences: 6/6 at #1, incl. "price offer" → "quote" with no shared words.
+- **Fails on:** exact IDs (heat 2B5570 query → 9K1204 because of "chromium"), negation ("NOT on credit hold" → the credit-hold sentence), and "no answer" queries (search always returns something).
+- Fixes: hybrid search / metadata filters, reranking, score threshold + "I don't know.", chunking.
+
+### 🎯 Interview points: Day 35
+| Question | Answer |
+|---|---|
+| What is an embedding? | A fixed-length vector representing text so that similar meanings are close (cosine similarity). |
+| How does semantic search work? | Embed documents once, embed the query, rank documents by cosine similarity, return the top k. |
+| Where does embedding search fail? | Exact IDs and codes, negation, rare jargon, and queries with no answer (it always returns something). Long text gets truncated at the model's token limit. |
+| How do you fix ID lookups? | Hybrid search (BM25 keyword + vector) or a metadata filter before vector ranking. |
+| How do you choose an embedding model? | MTEB retrieval scores on data like yours, dimension (storage), max tokens, latency, cost, licence. Then test on your own queries. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1412,3 +1439,6 @@ inv = resp.parsed_output     # validated Pydantic object
 - Few-shot with obvious examples → no gain. Use the cases the model gets wrong.
 - Scoring on an exact phrase ("I don't know") marked v2 as failing when it said "I can't see your repository". Read the replies before claiming a prompt reduced hallucinations.
 - Asking the model for a fact newer than its training (Haiku 5.5 price) → it can't know. Put the source in the context.
+- Embedding a long document whole → everything past the token limit (256 for MiniLM) is silently dropped. Chunk first.
+- Trusting vector search for IDs → "chromium in heat 2B5570" returned heat 9K1204. Use keyword search or filters for IDs.
+- Vector search always returns a top k, even when nothing matches. Add a score threshold and let the LLM say "I don't know."
