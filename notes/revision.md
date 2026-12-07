@@ -1314,6 +1314,7 @@ inv = resp.parsed_output     # validated Pydantic object
 | What is chain-of-thought prompting? | Getting the model to work through intermediate steps before answering. On current models this is mostly built-in thinking, controlled by effort. |
 | How do you show reasoning to users? | Usually you don't: keep reasoning in thinking blocks (summarized for logs/audit) and show a clean answer or a short explanation. |
 | How do you pick few-shot examples? | Cover the cases the model gets wrong and your domain's conventions, keep them varied, and measure on a fixed test set. |
+| What does `stop_reason: "refusal"` mean, and what's fallback? | A safety classifier declined the request (empty content, `stop_details` says why). Fallback = retry on another model; some categories have none (e.g. `reasoning_extraction`), so you fix the prompt instead. |
 | Few-shot vs fine-tuning? | Few-shot first: instant, cheap, no training. Fine-tune only when examples in the prompt aren't enough or prompts get too long. |
 
 ---

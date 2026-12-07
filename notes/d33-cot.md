@@ -44,3 +44,41 @@ Version 1 of mode B said *"Think step by step inside `<reasoning>` tags"*. Every
 Hidden reasoning (from the log, 2B5570): *"carbon at 0.071 is over 0.07 so it fails, nickel at 10.62 is over 10.5 so it fails, and the rest are within range."*
 
 This is a real check from my job. A deterministic rule (`value <= max`) would still be the production choice for numeric limits (Day 11 note); the model helps when MTRs arrive as messy PDFs or scans.
+
+## Refusals and fallback, in one page
+
+### `stop_reason`: why the model stopped
+
+| Value | Meaning | What to do |
+|---|---|---|
+| `end_turn` | Finished normally | Use the answer |
+| `max_tokens` | Ran out of room (Day 32 bug) | Raise `max_tokens` |
+| `tool_use` | Wants a tool run | Run it, send `tool_result` |
+| **`refusal`** | A safety classifier declined the request | Read `stop_details` |
+
+### Refusal
+
+Like a bank security guard: some requests are stopped before they reach the cashier. Signs: `stop_reason: "refusal"`, empty `content`, often 0 output tokens, and `stop_details` with the category and an explanation.
+
+### Fallback
+
+Retrying a refused request on a **different model**. Not always the answer:
+
+| Case | Action |
+|---|---|
+| Categories with a recommended fallback | Retry on the fallback model |
+| Claude Haiku 5.5 | No server-side fallback: write the retry in your own code (client-side) |
+| **`reasoning_extraction`** (my case) | **No fallback.** The problem is the prompt, so change the prompt |
+
+### Handling it in code
+
+```python
+if resp.stop_reason == "refusal":
+    log(resp.stop_details)      # reasoning_extraction → fix the prompt; others → maybe fallback
+elif resp.stop_reason == "max_tokens":
+    ...                         # truncated: raise max_tokens
+else:
+    answer = resp.content[0].text
+```
+
+**Never score an empty reply as a wrong answer.** Check `stop_reason` first.
