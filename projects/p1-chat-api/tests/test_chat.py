@@ -19,6 +19,8 @@ def test_chat_happy_path(client: TestClient, auth: dict[str, str], fake_llm: Fak
     assert body["answer"] == "RAG retrieves relevant documents first."
     assert body["input_tokens"] == 95
     assert body["output_tokens"] == 7
+    assert body["cost_usd"] == (95 * 0.10 + 7 * 0.50) / 1_000_000          # Haiku 5.5 prices
+    assert body["tools_used"] == []
     assert body["latency_ms"] >= 0
 
     assert len(fake_llm.calls) == 1                                       # called exactly once
@@ -116,3 +118,46 @@ def test_user_cannot_close_the_input_tag(client: TestClient, auth: dict[str, str
     assert sent.count("</user_input>") == 1                 # only our own closing tag
     assert sent.endswith("</user_input>")
     assert "[/user_input]" in sent                          # the user's fake tag was neutralised
+
+
+# ---------- 9. The model asks for a tool, our code runs it, then it answers ----------
+
+def test_tool_call_loop(client: TestClient, auth: dict[str, str], fake_llm: FakeMessages) -> None:
+    from types import SimpleNamespace
+    fake_llm.queue.append(SimpleNamespace(
+        content=[SimpleNamespace(type="tool_use", id="toolu_1", name="get_current_datetime", input={})],
+        model="claude-haiku-5-5",
+        stop_reason="tool_use",
+        usage=SimpleNamespace(input_tokens=100, output_tokens=20),
+    ))
+    response = client.post("/chat", json={"prompt": "What is today's date?"}, headers=auth)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["tools_used"] == ["get_current_datetime"]
+    assert body["input_tokens"] == 100 + 95                                  # usage summed over both calls
+    assert len(fake_llm.calls) == 2
+    tool_result = fake_llm.calls[1]["messages"][-1]["content"][0]
+    assert tool_result["type"] == "tool_result" and tool_result["tool_use_id"] == "toolu_1"
+    assert "utc" in tool_result["content"]
+
+
+# ---------- 10. Structured endpoint returns validated JSON ----------
+
+def test_structured_endpoint(client: TestClient, auth: dict[str, str], fake_llm: FakeMessages) -> None:
+    response = client.post("/chat/structured", json={"prompt": "What is RAG?"}, headers=auth)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["result"] == {"answer": "RAG retrieves documents first.", "details": "None", "knows": True}
+    assert body["cost_usd"] > 0
+    assert fake_llm.calls[0]["output_format"].__name__ == "StructuredAnswer"
+
+
+# ---------- 11. Cost math ----------
+
+def test_cost_usd() -> None:
+    from app.core.pricing import cost_usd
+    assert cost_usd("claude-haiku-5-5", 2_000, 500) == 0.00045               # Day 30: $4.50 per 10,000
+    assert cost_usd("claude-haiku-5-5", 200_000, 1_000) == (200_000 * 0.50 + 1_000 * 2.50) / 1_000_000
+    assert cost_usd("unknown-model", 1_000, 1_000) == 0.0

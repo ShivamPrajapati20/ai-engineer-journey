@@ -25,14 +25,30 @@ class FakeMessages:
         self.calls: list[dict[str, object]] = []
         self.error: Exception | None = None          # set this to make the "provider" fail
 
+        self.queue: list[SimpleNamespace] = []       # canned replies to return first (e.g. a tool_use turn)
+
     def create(self, **kwargs: object) -> SimpleNamespace:
         self.calls.append(kwargs)
         if self.error is not None:
             raise self.error
+        if self.queue:
+            return self.queue.pop(0)
         return SimpleNamespace(
             content=[SimpleNamespace(type="text", text="RAG retrieves relevant documents first.")],
             model=kwargs["model"],
+            stop_reason="end_turn",
             usage=SimpleNamespace(input_tokens=95, output_tokens=7),
+        )
+
+    def parse(self, **kwargs: object) -> SimpleNamespace:
+        self.calls.append(kwargs)
+        if self.error is not None:
+            raise self.error
+        schema = kwargs["output_format"]
+        return SimpleNamespace(
+            parsed_output=schema(answer="RAG retrieves documents first.", details="None", knows=True),
+            model=kwargs["model"],
+            usage=SimpleNamespace(input_tokens=120, output_tokens=30),
         )
 
 

@@ -18,5 +18,23 @@ class ChatResponse(BaseModel):
     model: str
     input_tokens: int
     output_tokens: int
+    cost_usd: float
+    latency_ms: int
+    tools_used: list[str] = []
+
+
+class StructuredAnswer(BaseModel):
+    """The JSON shape the model must fill on /chat/structured (enforced by structured outputs)."""
+    answer: str = Field(description="The direct answer in one or two sentences, or \"I don't know.\" plus what is missing")
+    details: str = Field(description="Only what is needed to act on the answer, or \"None\"")
+    knows: bool = Field(description="False when the answer is \"I don't know.\"")
+
+
+class StructuredChatResponse(BaseModel):
+    result: StructuredAnswer
+    model: str
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
     latency_ms: int
 

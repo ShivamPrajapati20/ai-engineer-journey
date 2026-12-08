@@ -73,7 +73,9 @@ curl.exe -N -X POST http://127.0.0.1:8000/chat/stream -H "Content-Type: applicat
   "model": "claude-haiku-5-5",
   "input_tokens": 312,
   "output_tokens": 31,
-  "latency_ms": 840
+  "cost_usd": 0.0000467,
+  "latency_ms": 840,
+  "tools_used": []
 }
 ```
 
@@ -86,7 +88,7 @@ event: token
 data: {"text": "retrieves "}
 ...
 event: done
-data: {"model": "claude-haiku-5-5", "input_tokens": 312, "output_tokens": 120, "latency_ms": 2140}
+data: {"model": "claude-haiku-5-5", "input_tokens": 312, "output_tokens": 120, "cost_usd": 0.0000912, "latency_ms": 2140}
 ```
 
 ---
@@ -95,8 +97,9 @@ data: {"model": "claude-haiku-5-5", "input_tokens": 312, "output_tokens": 120, "
 
 | Method | Path | Auth | What it does |
 |---|---|---|---|
-| `POST` | `/chat` | `X-API-Key` | Returns the full answer with token counts and latency |
+| `POST` | `/chat` | `X-API-Key` | Returns the full answer with token counts, `cost_usd`, latency, and any tools the model used |
 | `POST` | `/chat/stream` | `X-API-Key` | Streams the answer as SSE: `token` events, then `done` (or `error`) |
+| `POST` | `/chat/structured` | `X-API-Key` | Same assistant, reply as validated JSON: `{"answer", "details", "knows"}` (structured outputs) |
 | `GET` | `/health` | none | `{"status": "ok", "version": "..."}` for load balancers and Docker |
 
 **Request body** (both chat endpoints)
@@ -130,6 +133,11 @@ flowchart LR
 Bad requests are rejected **before** the model is called, so they cost nothing.
 
 ---
+
+## Cost and tools
+
+- Every response (and the stream's `done` event) carries **`cost_usd`**, computed from token usage and the official per-model prices in `app/core/pricing.py`. It's also in the structured log line.
+- `/chat` can call one real tool, **`get_current_datetime`** (the model can't know today's date). The model asks; our code runs it (`app/core/tools.py`), with a cap of 3 tool rounds. `tools_used` lists what fired.
 
 ## Prompt-injection defense and output shape
 
@@ -191,7 +199,7 @@ All settings come from `.env` (or environment variables, which take priority).
 
 One structured JSON line per model call:
 ```
-INFO app.api.chat {"event": "llm_call", "endpoint": "/chat", "model": "claude-haiku-5-5", "prompt_chars": 27, "input_tokens": 312, "output_tokens": 31, "latency_ms": 840}
+INFO app.api.chat {"event": "llm_call", "endpoint": "/chat", "model": "claude-haiku-5-5", "prompt_chars": 27, "input_tokens": 312, "output_tokens": 31, "cost_usd": 4.67e-05, "tools_used": [], "latency_ms": 840}
 ```
 
 ---
@@ -205,7 +213,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-10 tests cover: the happy path, user text that can't escape its `<user_input>` block, missing and wrong keys (401), oversized prompt and bad temperature (422), provider timeout (504), rate limit with `Retry-After` (429), provider 5xx without a stack trace (502), and the open `/health` endpoint.
+13 tests cover: the happy path (incl. `cost_usd`), the tool-call loop, the structured endpoint, the cost math, user text that can't escape its `<user_input>` block, missing and wrong keys (401), oversized prompt and bad temperature (422), provider timeout (504), rate limit with `Retry-After` (429), provider 5xx without a stack trace (502), and the open `/health` endpoint.
 
 ---
 
@@ -232,6 +240,8 @@ p1-chat-api/
 │       ├── security.py    # X-API-Key check → 401
 │       ├── errors.py      # every failure → {"error": {code, message}}
 │       ├── prompting.py   # wraps user text in <user_input> tags (injection defense)
+│       ├── pricing.py     # per-model prices → cost_usd
+│       ├── tools.py       # get_current_datetime tool
 │       └── log.py         # structured logging
 ├── prompts/system_v3.txt  # system prompt: user-data rule, canary, "I don't know." rule, evidence quotes, fixed shape
 ├── tests/                 # pytest, provider mocked
