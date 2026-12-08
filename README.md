@@ -16,7 +16,7 @@ Full scope (user, question, corpus, quality bar): [`docs/capstone-brief.md`](doc
 
 | # | Project | Day | Folder |
 |---|---------|----:|--------|
-| 1 | LLM Chat Service ✅ (prompt v3 on Day 34) | 10 | [`projects/p1-chat-api`](projects/p1-chat-api) |
+| 1 | LLM Chat Service ✅ (v0.7.0 on Day 36: cost, tool, structured) | 10 | [`projects/p1-chat-api`](projects/p1-chat-api) |
 | 2 | Chat With Your Documents | 44 | `projects/p2-doc-chat` |
 | 3 | Enterprise Knowledge Assistant | 46 | `projects/p3-knowledge-assistant` |
 | 4 | Research Agent | 57 | `projects/p4-research-agent` |
@@ -68,3 +68,4 @@ docs/architecture/   Mermaid diagrams: current-state, target-state, p5-graph, se
 - **Day 33:** CoT: built-in thinking 10/10 vs written scaffold 8/10; hit and fixed a `reasoning_extraction` refusal; MTR spec check with hidden reasoning 3/3; few-shot 15 → 15 (easy) → **17/20** (edge cases) → [`notes/d33-cot.md`](notes/d33-cot.md) · [`notes/d33-fewshot.md`](notes/d33-fewshot.md) · [`labs/d33-cot`](labs/d33-cot)
 - **Day 34:** Hallucinations: 4 failure modes with mitigations; Project 1 → `system_v3` ("I don't know." 3/3 on unknowable questions, evidence quotes 2/2); 5 high-stakes prompts reviewed; why RAG beats fine-tuning for freshness → [`notes/d34-limits.md`](notes/d34-limits.md) · [`labs/d34-limits`](labs/d34-limits)
 - **Day 35:** Embeddings (all-MiniLM-L6-v2, 384 dims): paraphrases 0.66 vs unrelated ≤0.16; 256-token truncation proven; NumPy semantic search 6/6; 3 documented failures (exact ID, negation, no-answer) → [`notes/d35-embeddings.md`](notes/d35-embeddings.md) · [`labs/d35-embeddings`](labs/d35-embeddings)
+- **Day 36:** Project 1 → v0.7.0: `cost_usd` per request, a real tool (`get_current_datetime`), `POST /chat/structured`; 13/13 tests; Phase 5 checkpoint (10 LLM concepts) → [`notes/d36-cost.md`](notes/d36-cost.md)

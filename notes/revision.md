@@ -64,6 +64,7 @@ One file to review everything learned so far. Updated after every task.
 | 33 | **Built-in thinking > written CoT scaffold. Never ask for `<reasoning>` in output (refused).** Few-shot: edge cases beat easy examples (17 vs 15 of 20). |
 | 34 | **Allow "I don't know.", demand an exact quote, verify it.** The model can't know private or recent data unless it's in the context: that's why RAG exists. |
 | 35 | **Normalized embeddings: dot product = cosine.** MiniLM = 384 dims, 256 tokens (rest silently cut → chunk). Embeddings miss IDs, negation and "no answer": add hybrid search, reranking, a threshold. |
+| 36 | **Track mean + p95 cost per request.** Project 1 v0.7.0: `cost_usd`, a real tool, a structured endpoint. |
 
 ---
 
@@ -1362,6 +1363,13 @@ top3 = np.argsort(scores)[::-1][:3]
 | Where does embedding search fail? | Exact IDs and codes, negation, rare jargon, and queries with no answer (it always returns something). Long text gets truncated at the model's token limit. |
 | How do you fix ID lookups? | Hybrid search (BM25 keyword + vector) or a metadata filter before vector ranking. |
 | How do you choose an embedding model? | MTEB retrieval scores on data like yours, dimension (storage), max tokens, latency, cost, licence. Then test on your own queries. |
+
+---
+
+## Day 36: Cost + Project 1 v0.7.0
+
+- Cost/request = (in × in-price + out × out-price) / 1M. Track **mean and p95**. Output (incl. thinking) is the expensive side → cap `max_tokens`, lower `effort` for easy prompts, shorter prompts.
+- Project 1 v0.7.0: **`cost_usd`** in every response, **`get_current_datetime`** tool (model asks, our code runs, 3-round cap), **`POST /chat/structured`** (validated JSON). 13/13 tests.
 
 ---
 
