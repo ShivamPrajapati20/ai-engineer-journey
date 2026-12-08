@@ -65,6 +65,7 @@ One file to review everything learned so far. Updated after every task.
 | 34 | **Allow "I don't know.", demand an exact quote, verify it.** The model can't know private or recent data unless it's in the context: that's why RAG exists. |
 | 35 | **Normalized embeddings: dot product = cosine.** MiniLM = 384 dims, 256 tokens (rest silently cut → chunk). Embeddings miss IDs, negation and "no answer": add hybrid search, reranking, a threshold. |
 | 36 | **Track mean + p95 cost per request.** Project 1 v0.7.0: `cost_usd`, a real tool, a structured endpoint. |
+| 37 | **Measure recall@k on your own data.** Choose model + chunk size together: bge + 1500/200 = 100%, MiniLM dropped to 80% on the same chunks (256-token cut). |
 
 ---
 
@@ -1373,6 +1374,29 @@ top3 = np.argsort(scores)[::-1][:3]
 
 ---
 
+## Day 37: Embeddings deep-dive (choose by measuring)
+
+```python
+fixed_chunks(text, 1500, overlap=200)          # winner on my notes
+model = SentenceTransformer("BAAI/bge-small-en-v1.5")
+q = model.encode(["Represent this sentence for searching relevant passages: " + question], normalize_embeddings=True)
+```
+- **recall@k** = share of test questions whose answer is in the top k chunks. Build 10+ question → answer pairs from your own data.
+- On my notes: MiniLM 90% vs bge 80% on 500-char chunks, but **bge + 1500/200 = 100%** while MiniLM dropped to 80% (its 256-token limit cuts big chunks).
+- **Choose model and chunk size together.** Bigger chunks keep answers whole, but only if the model can read them.
+- Fixed small chunks cut words in half ("bett" | "er"). Heading chunks are clean but range from 27 to 3,133 chars.
+- bge needs its query prefix.
+
+### 🎯 Interview points: Day 37
+| Question | Answer |
+|---|---|
+| How do you pick an embedding model? | Shortlist from MTEB retrieval by size, max tokens, licence, local vs API; then measure recall@k on your own question set. |
+| How do you choose a chunk size? | Measure recall@k for several strategies with your chosen model; the chunk must fit the model's token limit. |
+| Why use chunk overlap? | So a sentence or fact cut at a boundary still appears whole in one of the two chunks. |
+| What is recall@k? | Of the questions you know the answer to, the fraction where a correct chunk is in the top k results. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1450,3 +1474,5 @@ top3 = np.argsort(scores)[::-1][:3]
 - Embedding a long document whole → everything past the token limit (256 for MiniLM) is silently dropped. Chunk first.
 - Trusting vector search for IDs → "chromium in heat 2B5570" returned heat 9K1204. Use keyword search or filters for IDs.
 - Vector search always returns a top k, even when nothing matches. Add a score threshold and let the LLM say "I don't know."
+- Picked an embedding model on 500-char chunks (MiniLM won) → with bigger chunks bge won 100% vs 80%. Test model and chunking together.
+- Chunks longer than the model's token limit are silently truncated → keep chunk size under it.

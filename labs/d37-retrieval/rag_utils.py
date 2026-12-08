@@ -45,3 +45,14 @@ def recall_at_k(chunk_emb: np.ndarray, chunks: list[str], query_emb: np.ndarray,
         top = np.argsort(chunk_emb @ q)[::-1][:k]
         hits.append(any(phrase in chunks[i] for i in top))
     return sum(hits) / len(hits), hits
+
+
+# ---- Day 37 winner (measured on my notes, recall@3 = 100%) ----
+WINNER_MODEL = "BAAI/bge-small-en-v1.5"
+WINNER_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+
+
+def winning_chunks(text: str) -> list[str]:
+    """Fixed 1500 characters with 200 overlap: tied 100% with headings, but every chunk fits bge's
+    512-token limit and there are no 27-character heading-only chunks."""
+    return fixed_chunks(text, 1500, overlap=200)
