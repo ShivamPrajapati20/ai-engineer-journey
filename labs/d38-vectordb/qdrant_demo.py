@@ -26,7 +26,9 @@ def load_points() -> list[dict]:
         day = int(re.match(r"d(\d+)", path.stem).group(1))
         for chunk in winning_chunks(text):
             start = text.find(chunk[:80])
-            above = HEADING.findall(text[: start + 1]) or HEADING.findall(chunk) or [path.stem]
+            # last full heading that starts at or before the chunk (searching the whole text, so a
+            # heading cut in half by the chunk boundary isn't read as "Conc")
+            above = [m.group(1) for m in HEADING.finditer(text) if m.start() <= start] or [path.stem]
             points.append({"text": chunk, "source": path.name, "day": day, "heading": above[-1]})
     return points
 
@@ -90,3 +92,5 @@ post = [h for h in search(Q, k=3) if 11 <= h.payload["day"] <= 19]
 show("POST-filter: top 3 overall, THEN keep days 11 to 19", post)
 print(f"\nPre-filter returned {len(hits)} results; post-filter returned {len(post)}.")
 print("Post-filtering throws away hits after ranking, so it can return fewer than k (even 0).")
+
+db.close()   # close cleanly (avoids a harmless error at interpreter shutdown)

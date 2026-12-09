@@ -66,6 +66,7 @@ One file to review everything learned so far. Updated after every task.
 | 35 | **Normalized embeddings: dot product = cosine.** MiniLM = 384 dims, 256 tokens (rest silently cut → chunk). Embeddings miss IDs, negation and "no answer": add hybrid search, reranking, a threshold. |
 | 36 | **Track mean + p95 cost per request.** Project 1 v0.7.0: `cost_usd`, a real tool, a structured endpoint. |
 | 37 | **Measure recall@k on your own data.** Choose model + chunk size together: bge + 1500/200 = 100%, MiniLM dropped to 80% on the same chunks (256-token cut). |
+| 38 | **Collection, point, payload, search.** Filter inside the search (pre-filter 3 results vs post-filter 0). Postgres + pgvector first when data is already relational. |
 
 ---
 
@@ -1397,6 +1398,31 @@ q = model.encode(["Represent this sentence for searching relevant passages: " + 
 
 ---
 
+## Day 38: Vector databases
+
+```python
+db = QdrantClient(path="qdrant_data")                       # local mode; server: QdrantClient(url=...)
+db.create_collection("notes", vectors_config=models.VectorParams(size=384, distance=models.Distance.COSINE))
+db.upsert("notes", points=[models.PointStruct(id=i, vector=v, payload={"source": ..., "day": ...})])
+db.query_points("notes", query=q, query_filter=models.Filter(must=[models.FieldCondition(
+    key="source", match=models.MatchValue(value="d31-prompts.md"))]), limit=3)
+```
+- NumPy → Qdrant: array = **collection**, row = **point**, metadata = **payload**, cosine loop = **search**.
+- Collection size and distance must match the embedding model (384, cosine).
+- Results come back with payload → that's where RAG citations come from.
+- **Pre-filter (inside the search) returned 3; post-filter (top 3 then drop) returned 0.** Always filter in the query.
+- pgvector is enough when you already use Postgres, have up to a few million vectors, and need SQL joins/filters. Dedicated vector DB for huge scale or heavy filtered/hybrid search.
+
+### 🎯 Interview points: Day 38
+| Question | Answer |
+|---|---|
+| Why use a vector database instead of NumPy? | Persistence, an ANN index for fast search at scale, metadata filtering, updates and deletes, and serving many queries. |
+| What's a payload? | Metadata stored with a vector (source, date, tenant), returned with results and used for filtering. |
+| Pre-filter vs post-filter? | Pre-filter applies the condition during the search, so you still get k matches. Post-filter ranks first and then drops non-matching hits, so you can end up with fewer than k, even zero. |
+| pgvector or a dedicated vector DB? | pgvector when you already run Postgres and need joins with relational data at modest scale; a dedicated DB for very large scale, high QPS or heavy filtered/hybrid search. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1476,3 +1502,5 @@ q = model.encode(["Represent this sentence for searching relevant passages: " + 
 - Vector search always returns a top k, even when nothing matches. Add a score threshold and let the LLM say "I don't know."
 - Picked an embedding model on 500-char chunks (MiniLM won) → with bigger chunks bge won 100% vs 80%. Test model and chunking together.
 - Chunks longer than the model's token limit are silently truncated → keep chunk size under it.
+- Post-filtering (search top k, then drop) returned 0 results. Pass the filter into the vector search.
+- Finding a chunk's heading in the text up to the chunk start read a half-cut heading ("Conc"). Use the last complete heading at or before the start.
