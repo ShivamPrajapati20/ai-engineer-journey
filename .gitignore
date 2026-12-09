@@ -10,3 +10,6 @@ __pycache__/
 
 # trained model files: rebuild with run.py, do not commit
 *.joblib
+
+# local vector DB files: rebuild with the lab script
+labs/*/qdrant_data/
