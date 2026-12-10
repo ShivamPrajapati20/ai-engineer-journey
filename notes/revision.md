@@ -67,6 +67,7 @@ One file to review everything learned so far. Updated after every task.
 | 36 | **Track mean + p95 cost per request.** Project 1 v0.7.0: `cost_usd`, a real tool, a structured endpoint. |
 | 37 | **Measure recall@k on your own data.** Choose model + chunk size together: bge + 1500/200 = 100%, MiniLM dropped to 80% on the same chunks (256-token cut). |
 | 38 | **Collection, point, payload, search.** Filter inside the search (pre-filter 3 results vs post-filter 0). Postgres + pgvector first when data is already relational. |
+| 39 | **Embed, Search, Filter, Score, Rank, Assemble.** Context: k, floor, best first, tagged sources, budget, drop whole chunks. Unanswerable → "I don't know." |
 
 ---
 
@@ -1420,6 +1421,23 @@ db.query_points("notes", query=q, query_filter=models.Filter(must=[models.FieldC
 | What's a payload? | Metadata stored with a vector (source, date, tenant), returned with results and used for filtering. |
 | Pre-filter vs post-filter? | Pre-filter applies the condition during the search, so you still get k matches. Post-filter ranks first and then drops non-matching hits, so you can end up with fewer than k, even zero. |
 | pgvector or a dedicated vector DB? | pgvector when you already run Postgres and need joins with relational data at modest scale; a dedicated DB for very large scale, high QPS or heavy filtered/hybrid search. |
+
+---
+
+## Day 39: Simple RAG (Project 2 v0)
+
+- Pipeline: **load → split → embed → upsert → retrieve → build context → answer with citations**.
+- One `retriever.invoke()` hides 6 steps: **Embed, Search, Filter, Score, Rank, Assemble**.
+- Context policy: k = 5, score floor, best first, `<source id="S1">` tags, char budget, drop whole chunks (never cut mid-chunk).
+- Test what breaks: questions that need 2 chunks, and unanswerable ones that must get "I don't know."
+
+### 🎯 Interview points: Day 39
+| Question | Answer |
+|---|---|
+| Walk me through a RAG pipeline. | Load and chunk documents, embed and store them with metadata; at query time embed the question, retrieve top-k with filters, assemble a context, and have the LLM answer only from it with citations. |
+| What happens inside a retriever call? | Embed the query, ANN search, apply filters, score, rank, assemble the context. |
+| How do you build the context window? | Choose k, a minimum score, an order (best first), clear separators with source ids, and a token budget that drops whole low-ranked chunks. |
+| How do you stop RAG from inventing answers? | Answer only from sources, require citations, return "I don't know." when retrieval is weak, and test with unanswerable questions. |
 
 ---
 
