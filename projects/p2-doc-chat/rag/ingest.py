@@ -5,7 +5,7 @@ from pathlib import Path
 from qdrant_client import QdrantClient, models
 
 from rag.config import settings
-from rag.embed import embedder
+from rag.embed import embedder, sparse_embedder, to_sparse
 
 HEADING = re.compile(r"^#{1,6} (.+)$", re.M)
 
@@ -32,17 +32,23 @@ def split(name: str, text: str) -> list[dict]:
 
 def main() -> None:
     chunks = [c for name, text in load(settings.docs_dir) for c in split(name, text)]
-    vectors = embedder().encode([c["text"] for c in chunks], normalize_embeddings=True, batch_size=32)
+    texts = [c["text"] for c in chunks]
+    vectors = embedder().encode(texts, normalize_embeddings=True, batch_size=32)
+    sparse = [to_sparse(e) for e in sparse_embedder().embed(texts)]
 
     db = QdrantClient(path=str(settings.db_path))
     if db.collection_exists(settings.collection):
         db.delete_collection(settings.collection)
-    db.create_collection(settings.collection, vectors_config=models.VectorParams(
-        size=vectors.shape[1], distance=models.Distance.COSINE))
-    db.upsert(settings.collection, points=[models.PointStruct(id=i, vector=v.tolist(), payload=c)
-                                           for i, (v, c) in enumerate(zip(vectors, chunks))])
+    db.create_collection(
+        settings.collection,
+        vectors_config={"dense": models.VectorParams(size=vectors.shape[1], distance=models.Distance.COSINE)},
+        sparse_vectors_config={"bm25": models.SparseVectorParams(modifier=models.Modifier.IDF)},
+    )
+    db.upsert(settings.collection, points=[
+        models.PointStruct(id=i, vector={"dense": v.tolist(), "bm25": sp}, payload={**c, "chunk_id": i})
+        for i, (v, sp, c) in enumerate(zip(vectors, sparse, chunks))])
     print(f"Ingested {len(chunks)} chunks from {len({c['source'] for c in chunks})} documents "
-          f"into '{settings.collection}' ({vectors.shape[1]} dims)")
+          f"into '{settings.collection}' (dense {vectors.shape[1]} dims + BM25 sparse)")
     db.close()
 
 

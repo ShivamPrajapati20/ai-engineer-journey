@@ -21,9 +21,15 @@ class Settings(BaseSettings):
     collection: str = "docs"
     chunk_size: int = 1500                                     # Day 37 winner: 1500 chars, 200 overlap
     chunk_overlap: int = 200
+    sparse_model: str = "Qdrant/bm25"                          # keyword side of hybrid search (Day 42)
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    retrieve_mode: str = "hybrid"                              # "dense" or "hybrid" (dense + BM25, RRF fusion)
+    rerank: bool = True                                        # retrieve wide (candidates), rerank narrow (top_k)
+    candidates: int = 20
     top_k: int = 5                                             # context policy, see rag/context.py
-    min_score: float = 0.45
-    context_char_budget: int = 6000                            # ~1,500 tokens of context
+    min_score: float = 0.45                                    # floor for cosine scores (no reranker)
+    min_rerank_score: float | None = None                      # floor for reranker scores (tuned on Day 44)
+    context_char_budget: int = 8000                            # ~2,000 tokens: fits k=5 chunks of 1,500 chars
 
 
 settings = Settings()
