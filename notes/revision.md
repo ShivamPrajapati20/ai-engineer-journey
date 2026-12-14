@@ -68,6 +68,7 @@ One file to review everything learned so far. Updated after every task.
 | 37 | **Measure recall@k on your own data.** Choose model + chunk size together: bge + 1500/200 = 100%, MiniLM dropped to 80% on the same chunks (256-token cut). |
 | 38 | **Collection, point, payload, search.** Filter inside the search (pre-filter 3 results vs post-filter 0). Postgres + pgvector first when data is already relational. |
 | 39 | **Embed, Search, Filter, Score, Rank, Assemble.** Context: k, floor, best first, tagged sources, budget, drop whole chunks. Unanswerable → "I don't know." |
+| 40-46 | **Chunking → model → hybrid (RRF) → rerank (20 → 5) → k.** Ragas splits retrieval (context recall/precision) from generation (faithfulness/correctness). Permissions = mandatory pre-filter. |
 
 ---
 
@@ -1438,6 +1439,18 @@ db.query_points("notes", query=q, query_filter=models.Filter(must=[models.FieldC
 | What happens inside a retriever call? | Embed the query, ANN search, apply filters, score, rank, assemble the context. |
 | How do you build the context window? | Choose k, a minimum score, an order (best first), clear separators with source ids, and a token budget that drops whole low-ranked chunks. |
 | How do you stop RAG from inventing answers? | Answer only from sources, require citations, return "I don't know." when retrieval is weak, and test with unanswerable questions. |
+
+---
+
+## Days 40 to 46: Advanced RAG (concepts)
+
+- Levers in order: **chunking → embedding model → hybrid search → reranking → k**.
+- **Hybrid** = dense (meaning) + BM25 (exact words), merged with **RRF** (`1/(60+rank)`, ranks not scores).
+- **Rerank:** retrieve 20 wide (bi-encoder), cross-encoder rescores, keep 5. Measure the added p95 latency.
+- Query rewriting, multi-query, conversational rewrite. **SQL** for aggregates/exact filters, **graph** for multi-hop.
+- **Ragas:** context recall + precision (retrieval), faithfulness + correctness (generation). Tag every failure as retrieval or generation.
+- Refusal gate on the top rerank score; access control = permission pre-filter on every query; trace every step (Langfuse).
+- Projects 2 and 3 skipped: my RAG project is already on my resume.
 
 ---
 

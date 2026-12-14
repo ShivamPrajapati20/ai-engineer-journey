@@ -20,7 +20,7 @@ Result: about **50 study days instead of 75**, with nothing important dropped.
 | Gradient descent | 17 | ⏭️ Skip | Covered on Day 13 |
 | Neural nets, CNN, RNN, GPT from scratch, HF, NLP project | 20 to 29 | ✂️ **2 days, concepts only** | Interviews ask about transformers, attention, tokens; AI Engineers rarely build CNNs |
 | LLM core, prompting, tool calling, embeddings, cost | 30 to 36 | ✅ Keep | Core of every AI Engineer interview |
-| **RAG** + Projects 2 and 3 | 37 to 46 (skip 40) | ✅✅ Keep | Most AI Engineer jobs are RAG work |
+| **RAG** | 37 to 39 hands-on; 40 to 46 as concepts | ✅ Concepts kept, Projects 2 and 3 skipped | A "Chat With Your Documents" RAG project is already on my resume (decided 2026-12-14). Port hybrid search, reranking and eval into it |
 | Frameworks: LlamaIndex deep-dive, DSPy, Semantic Kernel | 40, 48 to 50 | ⏭️ Skip | LangChain + LangGraph are enough |
 | LangChain fundamentals | 47 | ✅ Keep (1 day) | Most common framework in job posts |
 | **Agents** + Project 4 | 51 to 57 | ✅ Keep | The hottest topic right now |
@@ -40,7 +40,7 @@ Paid courses (Andrew Ng on Coursera) are skipped; concepts are taught in the ses
 | # | Project | Shows |
 |---|---|---|
 | 1 | LLM Chat Service ✅ | FastAPI, SSE streaming, auth, error handling, tests, Docker |
-| 2 | **Enterprise RAG Assistant** (Projects 2 + 3) | Hybrid search, reranking, citations, metadata filters, evals |
+| 2 | ~~Enterprise RAG Assistant~~ | Skipped: my existing RAG project covers it; upgrade that one with hybrid search, reranking and evals |
 | 3 | **Research Agent** (Projects 4 + 5) | Tool calling, agents, LangGraph, tracing |
 | 4 | **Document Intelligence** (Project 6) | PDF parsing, structured extraction (MTRs), validation |
 | 5 | **Capstone** (Project 7) | Everything together, deployed with a live URL |

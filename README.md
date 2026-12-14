@@ -17,8 +17,8 @@ Full scope (user, question, corpus, quality bar): [`docs/capstone-brief.md`](doc
 | # | Project | Day | Folder |
 |---|---------|----:|--------|
 | 1 | LLM Chat Service ✅ (v0.7.0 on Day 36: cost, tool, structured) | 10 | [`projects/p1-chat-api`](projects/p1-chat-api) |
-| 2 | Chat With Your Documents | 44 | `projects/p2-doc-chat` |
-| 3 | Enterprise Knowledge Assistant | 46 | `projects/p3-knowledge-assistant` |
+| 2 | Chat With Your Documents (already on my resume; prototype only) | 44 | [`projects/p2-doc-chat`](projects/p2-doc-chat) |
+| 3 | Enterprise Knowledge Assistant (skipped, concepts only) | 46 | |
 | 4 | Research Agent | 57 | `projects/p4-research-agent` |
 | 5 | Multi-Agent Research & Report | 63 | `projects/p5-multi-agent` |
 | 6 | Document Intelligence Platform | 74 | `projects/p6-doc-intelligence` |
@@ -72,3 +72,4 @@ docs/architecture/   Mermaid diagrams: current-state, target-state, p5-graph, se
 - **Day 37:** Phase 6 starts. Embedding models + chunking measured on my own notes (10 Q/A pairs, recall@3): MiniLM 90% vs bge 80% on 500-char chunks, but **bge + 1500/200 overlap = 100%** (winner in code) → [`notes/d37-embeddings.md`](notes/d37-embeddings.md) · [`labs/d37-retrieval`](labs/d37-retrieval)
 - **Day 38:** Vector DB: my notes in Qdrant (85 points, payload source/day/heading), filtered search proven, pre-filter 3 results vs post-filter 0; pgvector decision rule → [`notes/d38-vectordb.md`](notes/d38-vectordb.md) · [`labs/d38-vectordb`](labs/d38-vectordb)
 - **Day 39:** Project 2 started: hand-built RAG (bge + Qdrant + Claude with `[S1]` citations), explicit context policy, 10-question test set → [`notes/d39-rag.md`](notes/d39-rag.md) · [`projects/p2-doc-chat`](projects/p2-doc-chat)
+- **Days 40-46:** Advanced RAG as concepts (hybrid + RRF, reranking, query rewriting, SQL vs graph, Ragas, access control, tracing). Projects 2 and 3 skipped: RAG project already on my resume → [`notes/d40-46-rag-advanced.md`](notes/d40-46-rag-advanced.md)

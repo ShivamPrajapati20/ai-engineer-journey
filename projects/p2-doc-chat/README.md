@@ -1,4 +1,6 @@
-# Chat With Your Documents (Project 2, in progress)
+# Chat With Your Documents (prototype)
+
+> **Status:** prototype, not shipped. My resume already has a full RAG project, so I stopped here (2026-12-14) and moved on to agents. Hybrid search, reranking and the 30-question eval set below are built but not yet run live.
 
 Ask questions about a folder of documents and get answers grounded **only** in them, with citations. Built by hand first (no framework): load → split → embed → upsert to Qdrant → retrieve top-k → build context → answer.
 
