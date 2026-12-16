@@ -70,6 +70,7 @@ One file to review everything learned so far. Updated after every task.
 | 39 | **Embed, Search, Filter, Score, Rank, Assemble.** Context: k, floor, best first, tagged sources, budget, drop whole chunks. Unanswerable → "I don't know." |
 | 40-46 | **Chunking → model → hybrid (RRF) → rerank (20 → 5) → k.** Ragas splits retrieval (context recall/precision) from generation (faithfulness/correctness). Permissions = mandatory pre-filter. |
 | 47 | **`init_chat_model` + `@tool` + `create_agent`.** Framework halves agent code (35 → 18 lines); prefer `json_schema` structured output; re-run evals after any refactor. |
+| 51 | **Workflow first, agent last.** 5 patterns + agent. ReAct guards: step budget, no repeats, errors back to the model. Agent = registry + budgeted loop + state + error recovery. |
 
 ---
 
@@ -1479,6 +1480,24 @@ agent.invoke({"messages": [{"role": "user", "content": q}]})
 
 ---
 
+## Day 51: What an agent is
+
+- **Workflow** = my code decides the path (train). **Agent** = the model decides each step (taxi). Start simple: prompt → workflow → agent.
+- 5 workflow patterns: **chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser.** Pattern 6 = **agent** (loop + tools + budget).
+- My job: 5 tasks → 1 agent (why is an order late), the rest single prompt / workflows / routing.
+- ReAct = Thought → Action → Observation → ... → Answer. Fails on: **no stop condition, repeated action, swallowed tool error.**
+- Agent needs: **tool registry, loop with budget, state, error recovery.** My Day 32 agent lacks error recovery.
+
+### 🎯 Interview points: Day 51
+| Question | Answer |
+|---|---|
+| Workflow vs agent? | Workflows follow code-defined paths; agents let the model choose steps and tools dynamically. Use agents only when the steps can't be known in advance. |
+| Name the workflow patterns. | Prompt chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser. |
+| What is ReAct? | Interleaving reasoning (thought) and actions (tool calls) with observations until a final answer. |
+| How do agents fail and how do you guard them? | Infinite loops (step budget), repeated actions (dedupe), swallowed tool errors (return errors as observations), plus cost/time limits. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1560,3 +1579,4 @@ agent.invoke({"messages": [{"role": "user", "content": q}]})
 - Chunks longer than the model's token limit are silently truncated → keep chunk size under it.
 - Post-filtering (search top k, then drop) returned 0 results. Pass the filter into the vector search.
 - Finding a chunk's heading in the text up to the chunk start read a half-cut heading ("Conc"). Use the last complete heading at or before the start.
+- Making everything an agent → most tasks have known steps; a workflow is cheaper, faster and testable.
