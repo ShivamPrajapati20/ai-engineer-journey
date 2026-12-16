@@ -69,6 +69,7 @@ One file to review everything learned so far. Updated after every task.
 | 38 | **Collection, point, payload, search.** Filter inside the search (pre-filter 3 results vs post-filter 0). Postgres + pgvector first when data is already relational. |
 | 39 | **Embed, Search, Filter, Score, Rank, Assemble.** Context: k, floor, best first, tagged sources, budget, drop whole chunks. Unanswerable → "I don't know." |
 | 40-46 | **Chunking → model → hybrid (RRF) → rerank (20 → 5) → k.** Ragas splits retrieval (context recall/precision) from generation (faithfulness/correctness). Permissions = mandatory pre-filter. |
+| 47 | **`init_chat_model` + `@tool` + `create_agent`.** Framework halves agent code (35 → 18 lines); prefer `json_schema` structured output; re-run evals after any refactor. |
 
 ---
 
@@ -1451,6 +1452,30 @@ db.query_points("notes", query=q, query_filter=models.Filter(must=[models.FieldC
 - **Ragas:** context recall + precision (retrieval), faithfulness + correctness (generation). Tag every failure as retrieval or generation.
 - Refusal gate on the top rerank score; access control = permission pre-filter on every query; trace every step (Langfuse).
 - Projects 2 and 3 skipped: my RAG project is already on my resume.
+
+---
+
+## Day 47: LangChain fundamentals
+
+```python
+model = init_chat_model("anthropic:claude-haiku-5-5", max_tokens=2000)       # provider:model string
+model.with_structured_output(Invoice, method="json_schema").invoke(text)     # native structured outputs
+agent = create_agent(model="anthropic:claude-haiku-5-5", tools=[my_tool], system_prompt="...")
+agent.invoke({"messages": [{"role": "user", "content": q}]})
+```
+- Adds: **provider abstraction, message types, streaming, middleware, tool binding** (`@tool` + `create_agent`).
+- Swap test: Haiku 5.5 and Sonnet 5.5 both 5/5 with a one-string change.
+- Structured output: `function_calling` (default, forced tool) and `json_schema` both 5/5; prefer `json_schema`.
+- Agent: 2/2 incl. a 2-tool chain (`get_today` → `business_days_between`). Tools + loop: **35 lines raw → 18 LangChain**.
+- Use frameworks for agents/tools; raw SDK is fine for one-shot calls. Know what the loop does underneath.
+
+### 🎯 Interview points: Day 47
+| Question | Answer |
+|---|---|
+| What does LangChain give you over the raw SDK? | Provider-agnostic models and messages, standard streaming, middleware hooks, and tool binding with a ready agent loop. |
+| When would you not use LangChain? | Simple one-shot calls, or when you need full control/visibility of every request and fewer dependencies. |
+| How does `create_agent` work under the hood? | Calls the model with tool schemas; on tool calls it runs the tools, sends the results back as tool messages with matching ids, and repeats until the model answers. |
+| How do you refactor an LLM pipeline safely? | Re-run the eval set before and after; any metric change means the refactor changed behaviour. |
 
 ---
 
