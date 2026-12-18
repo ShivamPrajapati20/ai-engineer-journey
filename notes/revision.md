@@ -71,6 +71,7 @@ One file to review everything learned so far. Updated after every task.
 | 40-46 | **Chunking → model → hybrid (RRF) → rerank (20 → 5) → k.** Ragas splits retrieval (context recall/precision) from generation (faithfulness/correctness). Permissions = mandatory pre-filter. |
 | 47 | **`init_chat_model` + `@tool` + `create_agent`.** Framework halves agent code (35 → 18 lines); prefer `json_schema` structured output; re-run evals after any refactor. |
 | 51 | **Workflow first, agent last.** 5 patterns + agent. ReAct guards: step budget, no repeats, errors back to the model. Agent = registry + budgeted loop + state + error recovery. |
+| 52 | **Say when NOT to use a tool. Pydantic schemas. Validate before executing; errors back to the model.** Budget + repeat guard. |
 
 ---
 
@@ -1498,6 +1499,22 @@ agent.invoke({"messages": [{"role": "user", "content": q}]})
 
 ---
 
+## Day 52: Tool calling, production style
+
+- Tool descriptions say **when NOT to use** the tool, or the model over-uses it.
+- Schemas from **Pydantic** (`model_json_schema()`): one source of truth.
+- Model arguments are untrusted input → **validate before executing**; errors go back as `tool_result` with `is_error: true`.
+- Guarded loop: **step budget, repeat guard, errors as observations** (never raise).
+- Retriever as a tool: the model skips search when it isn't needed (cheaper), but may skip a needed one → evaluate.
+
+### 🎯 Interview points: Day 52
+| Question | Answer |
+|---|---|
+| Do you trust tool arguments? | No: validate against a schema before running, return clear errors so the model retries. |
+| How do you design safe tools? | Least privilege, read vs write separation, human approval for irreversible actions, validation, rate limits, audit logs. |
+
+---
+
 ## Traps to avoid (several I actually hit)
 
 - Type hint inside a function **call**: `f(prompt: str)` → syntax error.
@@ -1580,3 +1597,4 @@ agent.invoke({"messages": [{"role": "user", "content": q}]})
 - Post-filtering (search top k, then drop) returned 0 results. Pass the filter into the vector search.
 - Finding a chunk's heading in the text up to the chunk start read a half-cut heading ("Conc"). Use the last complete heading at or before the start.
 - Making everything an agent → most tasks have known steps; a workflow is cheaper, faster and testable.
+- Running the model's tool arguments without validation → treat them as untrusted user input.

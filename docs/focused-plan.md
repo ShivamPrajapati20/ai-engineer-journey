@@ -47,6 +47,16 @@ Paid courses (Andrew Ng on Coursera) are skipped; concepts are taught in the ses
 
 Every project README reports real numbers (AUC, latency, accuracy, cost).
 
+## Day format from Day 52 on (decided 2026-12-18)
+
+Interviews test how well I understand systems, not whether I remember SDK calls. So each day is:
+
+1. **Concept** with a simple example
+2. **3 to 5 interview questions** with answers
+3. **One mini system-design question** that I answer in my own words
+
+Code is written and run only when it produces a number worth telling in an interview, and for the **capstone** (resume project). I still must be able to explain every line of AI-written code in my projects.
+
 ## Day 16 under this plan
 
 - ✅ Task 1: tree vs forest vs boosting (done)
